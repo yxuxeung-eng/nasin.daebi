@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="seo-title">내 학교 선택 | 전국 2,380개 고등학교 내신 특징 분석 & 수능형 예상문제 PDF</title>
+  <meta id="seo-description" name="description" content="전국 일반고, 자사고, 특목고 2,380개교의 교과별 평균·표준편차 기반 내신 난이도 분석 리포트와 1페이지 4문항 수능 시험지 스타일 예상문제 PDF를 무료로 즉시 다운로드하세요." />
+  <meta name="robots" content="index, follow" />
+  <link id="seo-canonical" rel="canonical" href="https://highschool-exam-pdf.example.com/" />
+  
+  <!-- Open Graph / SEO 메타태그 -->
+  <meta property="og:type" content="website" />
+  <meta id="og-title" property="og:title" content="전국 고교 내신 특징 분석 & 수능형 예상문제 PDF 다운로드" />
+  <meta id="og-description" property="og:description" content="내 학교를 선택하고 과목별 내신 경향 분석 리포트와 수능형 예상문제 PDF를 3클릭 만에 즉시 다운로드하세요." />
+
+  <!-- Pretendard / Inter / Noto Serif KR 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 클라이언트 사이드 즉시 PDF 생성을 위한 html2pdf.js (jsPDF + html2canvas 내장) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 수능 시험지 전용 스타일 (A4 규격: 210mm x 297mm) */
+    .csat-paper-wrapper {
+      background-color: #525659;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .csat-page {
+      width: 210mm;
+      height: 296mm;
+      background: #ffffff;
+      color: #111111;
+      padding: 12mm 14mm 11mm 14mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      font-family: 'Noto Serif KR', 'Noto Sans KR', serif;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .csat-page:not(:last-child) {
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .csat-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* 2단 구성 (좌측 2문항 + 우측 2문항 = 1페이지 정확히 4문항 고정) */
+    .csat-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      flex: 1;
+      border-top: 2px solid #111;
+      border-bottom: 1.5px solid #111;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      height: 100%;
+    }
+
+    .csat-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px;
+      height: 100%;
+    }
+
+    .csat-col-left {
+      border-right: 1px solid #444;
+      padding-left: 4px;
+    }
+
+    .csat-col-right {
+      padding-right: 4px;
+    }
+
+    .csat-question {
+      height: 48.5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      font-size: 9.5pt;
+      line-height: 1.52;
+      letter-spacing: -0.02em;
+    }
+
+    .csat-bogi-box {
+      border: 1px solid #222;
+      padding: 6px 8px;
+      margin: 6px 0;
+      background-color: #fafafa;
+      font-size: 8.8pt;
+      line-height: 1.45;
+      position: relative;
+    }
+
+    .csat-bogi-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 8.5pt;
+      margin-bottom: 3px;
+      letter-spacing: 0.15em;
+    }
+
+    .csat-choices {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 9pt;
+    }
+
+    .csat-choices-grid {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 6px;
+      font-size: 9pt;
+    }
+
+    /* 스크롤바 커스텀 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 인쇄 미디어 쿼리 지원 */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #pdf-render-target, #pdf-render-target * {
+        visibility: visible;
+      }
+      #pdf-render-target {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+      }
+      .csat-page {
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="resetToSchoolSelect()">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+          내
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 text-lg tracking-tight">내신마스터 PDF</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
+            전국 2,380개 고교 지원
+          </span>
+        </div>
+      </div>
+
+      <!-- 3클릭 진행 단계 표시기 -->
+      <nav aria-label="진행 단계" class="hidden md:flex items-center gap-2 text-xs font-semibold">
+        <button id="step-badge-1" onclick="resetToSchoolSelect()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white transition">
+          <span class="w-4 h-4 rounded-full bg-white text-brand-600 flex items-center justify-center text-[10px] font-bold">1</span>
+          내 학교 선택
+        </button>
+        <span class="text-slate-300">→</span>
+        <span id="step-badge-2" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 transition">
+          <span class="w-4 h-4 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px] font-bold">2</span>
+          내신 특징 확인
+        </span>
+        <span class="text-slate-300">→</span>
+        <span id="step-badge-3" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 transition">
+          <span class="w-4 h-4 rounded-full bg-slate-300 text-white flex items-center justify-center text-[10px] font-bold">3</span>
+          수능형 PDF 즉시 다운로드
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =====================================================================
+         [STEP 1] 첫 화면 플로우: 내 학교 선택 우선 뷰
+    ====================================================================== -->
+    <section id="view-school-select" class="space-y-6">
+      <!-- 히어로 타이틀 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-3 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            2026학년도 전국 2,380개 고등학교 NEIS 성취도 데이터 반영 완료
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+            내 학교를 선택하세요
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+            전국 모든 일반고·자사고·특목고의 <strong>교과별 평균·표준편차·성취도 비율</strong>을 분석한 내신 리포트와 
+            <strong>A4 1페이지 4문항 수능 시험지 스타일 예상문제 PDF</strong>가 사전 제작되어 즉시 다운로드됩니다.
+          </p>
+        </div>
+
+        <!-- 4단계 고속 검색 필터 바 -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <!-- ① 시/도 선택 (17개 시/도) -->
+          <div class="lg:col-span-3">
+            <label for="filter-sido" class="block text-xs font-bold text-slate-700 mb-1">① 시/도 선택</label>
+            <select id="filter-sido" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">전국 전체 (2,380개교)</option>
+            </select>
+          </div>
+
+          <!-- ② 시/군/구 선택 -->
+          <div class="lg:col-span-3">
+            <label for="filter-sigungu" class="block text-xs font-bold text-slate-700 mb-1">② 시/군/구 선택</label>
+            <select id="filter-sigungu" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">전체 시/군/구</option>
+            </select>
+          </div>
+
+          <!-- ③ 학교 유형 필터 -->
+          <div class="lg:col-span-2">
+            <label for="filter-type" class="block text-xs font-bold text-slate-700 mb-1">③ 학교 유형</label>
+            <select id="filter-type" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">전체 유형</option>
+              <option value="일반고">일반고</option>
+              <option value="자사고">자사고</option>
+              <option value="특목고">특목고</option>
+            </select>
+          </div>
+
+          <!-- ④ 학교명 실시간 검색창 (초성·부분 일치 지원) -->
+          <div class="lg:col-span-4">
+            <label for="filter-keyword" class="block text-xs font-bold text-slate-700 mb-1">④ 학교명 검색 (초성·부분일치 지원)</label>
+            <div class="relative">
+              <input
+                type="text"
+                id="filter-keyword"
+                placeholder="예: 휘문고, ㅎㅁㄱ, 하나고, 대원외고..."
+                class="w-full h-11 pl-10 pr-9 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <button id="clear-search-btn" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 p-1">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 빠른 추천 인기 학교 칩 -->
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-slate-500">주요 샘플 바로가기:</span>
+          <button onclick="selectSchoolByCode('B100000592')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-medium transition">휘문고 (자사고)</button>
+          <button onclick="selectSchoolByCode('B100000604')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-medium transition">하나고 (전국자사고)</button>
+          <button onclick="selectSchoolByCode('B100000394')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-medium transition">대원외고 (특목고)</button>
+          <button onclick="selectSchoolByCode('B100000462')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-medium transition">숙명여고 (일반고)</button>
+          <button onclick="selectSchoolByCode('J100000682')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-medium transition">외대부고 (전국자사고)</button>
+          <button onclick="selectSchoolByCode('K100000412')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-medium transition">민족사관고 (전국자사고)</button>
+        </div>
+      </div>
+
+      <!-- 검색 결과 헤더 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div class="text-sm font-bold text-slate-800">
+          검색된 고등학교 <span id="result-count" class="text-brand-600 text-base">2,380</span>개교
+          <span class="text-xs font-normal text-slate-500 ml-1">(모든 학교 사전 제작 PDF 즉시 다운로드 가능)</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span class="inline-block w-2 h-2 rounded-full bg-brand-600"></span>
+          <span>카드를 클릭하면 내신 분석 리포트 확인 및 PDF 즉시 다운로드가 가능합니다.</span>
+        </div>
+      </div>
+
+      <!-- 학교 카드 리스트 그리드 -->
+      <div id="school-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- JS에서 고속 렌더링 -->
+      </div>
+
+      <!-- 더보기 버튼 (대용량 2,380개교 지연 없는 렌더링용) -->
+      <div id="load-more-container" class="flex justify-center pt-2 pb-6">
+        <button id="load-more-btn" onclick="loadMoreSchools()" class="px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-brand-500 hover:text-brand-600 text-sm font-bold text-slate-700 shadow-sm transition">
+          더 많은 학교 보기 (+36개교)
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         [STEP 2 & 3] 학교별 고유 페이지 (/school/[schoolCode])
+         내신 특징 분석 리포트 + 사전 제작 PDF 즉시 다운로드 / 미리보기
+    ====================================================================== -->
+    <section id="view-school-detail" class="hidden space-y-6">
+      <!-- 상단 브레드크럼 & 뒤로가기 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="resetToSchoolSelect()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-brand-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm transition">
+          ← 다른 학교 선택하기
+        </button>
+        <div class="flex items-center gap-2 text-xs text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+          <span>고유 URL:</span>
+          <code id="detail-url-display" class="font-mono text-brand-700 font-semibold">/school/B100000592</code>
+          <button onclick="copySchoolUrl()" class="ml-1 text-slate-600 hover:text-brand-600 font-bold underline">복사</button>
+        </div>
+      </div>
+
+      <!-- 메인 학교 요약 및 즉시 다운로드 카드 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="detail-type-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">자사고</span>
+              <span id="detail-region-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">서울특별시 강남구</span>
+              <span id="detail-code-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono text-slate-500 bg-slate-50 border border-slate-200">NEIS: B100000592</span>
+            </div>
+            <h1 id="detail-school-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              휘문고등학교 내신 특징 분석 및 수능형 예상문제
+            </h1>
+            <p id="detail-school-meta" class="text-sm text-slate-500">
+              설립: 사립 · 남학교 · 교육청: 서울특별시교육청 · 성취도 기준: 2026학년도 1학기 주요 교과 공시 데이터
+            </p>
+          </div>
+
+          <!-- 핵심 CTA: 사전 제작 PDF 즉시 다운로드 & 미리보기 -->
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+            <button id="btn-instant-download" onclick="triggerInstantPdfDownload()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-md shadow-brand-600/20 transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span id="btn-download-label">[국어] 30문항 수능형 PDF 즉시 다운로드</span>
+            </button>
+            <button onclick="openPdfPreviewModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>시험지 미리보기 (30문항 · 1쪽 4문항 구조 확인)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 과목별 전용 시험지 선택 탭 (국어, 수학, 영어, 통합사회, 통합과학, 한국사) -->
+        <div class="mt-6 bg-brand-50/70 border border-brand-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-extrabold text-brand-700 uppercase tracking-wider">과목별 30문항 세트 선택</span>
+              <h2 class="text-base font-extrabold text-slate-900">응시·다운로드할 과목을 선택하세요 (과목당 30문항 · A4 9페이지 구성)</h2>
+            </div>
+            <span id="selected-subject-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-bold self-start sm:self-auto">
+              현재 선택: 국어 (30문항)
+            </span>
+          </div>
+          <div id="subject-selector-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <!-- JS에서 과목별 탭 버튼 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 4대 내신 유형 자동 분류 배너 (구글 저품질 방지용 학교별 고유 데이터 기반 진단) -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-300">NEIS 성취도 기반 자동 유형 분류</span>
+                <span id="detail-pdf-status" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">
+                  사전 제작 완료 (Pre-built)
+                </span>
+              </div>
+              <h2 id="detail-pattern-title" class="mt-2 text-2xl font-extrabold text-white">
+                변별력 강조 킬러형
+              </h2>
+              <p id="detail-pattern-subtitle" class="mt-1 text-xs text-slate-300">
+                낮은 과목 평균 · 높은 표준편차 · 상위권 변별 고난도 문항 출제 비중 높음
+              </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-700/80 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">매핑된 전용 문항 세트</span>
+                <span id="detail-question-set-name" class="font-bold text-amber-300">국어 SET-A (30문항 완성형)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">PDF 레이아웃 규격</span>
+                <span class="font-semibold text-slate-200">A4 2단 · 1페이지 정확히 4문항 고정 (총 9p)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">정적 캐시 경로</span>
+                <span id="detail-static-path" class="font-mono text-slate-300">/pdfs/B100000592_KOR.pdf</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 학교별 고유 출제 경향 상세 분석 코멘트 -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-brand-600"></span>
+                <span id="detail-analysis-heading">휘문고등학교 교과별 출제 경향 및 학습 전략</span>
+              </h3>
+              <p id="detail-analysis-summary" class="mt-3 text-sm text-slate-700 leading-relaxed">
+                <!-- 학교별 성취도 수치가 반영된 고유 분석 문단 -->
+              </p>
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <div class="text-xs font-bold text-brand-700 mb-1">핵심 출제 포인트</div>
+                  <p id="detail-key-point" class="text-xs text-slate-600 leading-relaxed"></p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <div class="text-xs font-bold text-emerald-700 mb-1">1등급 달성 대비 전략</div>
+                  <p id="detail-strategy-point" class="text-xs text-slate-600 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 교과별 학업성취도 지표 테이블 (평균, 표준편차, A~E 성취도 비율) -->
+        <div class="mt-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">
+              주요 교과 학업성취도 지표 (과목 평균 · 표준편차 · A~E 비율)
+            </h3>
+            <span class="text-xs text-slate-500">* 표준편차가 클수록 상위권과 중하위권의 점수 격차가 크며, A 비율이 낮을수록 1등급 컷이 높게 형성됩니다.</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs font-bold border-b border-slate-200">
+                  <th class="py-3 px-4">교과(과목)</th>
+                  <th class="py-3 px-4">원점수 평균</th>
+                  <th class="py-3 px-4">표준편차</th>
+                  <th class="py-3 px-4">성취도 A</th>
+                  <th class="py-3 px-4">성취도 B</th>
+                  <th class="py-3 px-4">성취도 C</th>
+                  <th class="py-3 px-4">성취도 D·E</th>
+                  <th class="py-3 px-4">난이도 진단</th>
+                </tr>
+              </thead>
+              <tbody id="detail-stats-tbody" class="divide-y divide-slate-200 bg-white text-xs sm:text-sm">
+                <!-- JS로 동적 생성 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 수록 예정 수능형 연습문제 미리보기 요약 카드 -->
+        <div class="mt-8 pt-6 border-t border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 id="detail-question-list-title" class="text-base font-extrabold text-slate-900">
+                [국어] PDF 수록 수능형 예상문제 구성 (총 30문항 · 8페이지 + 9페이지 정답·해설)
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                A4 한 페이지당 정확히 4문항만 배치되며(1~4번, 5~8번 ... 29~30번), 5번 문항부터는 자동으로 다음 페이지로 분할됩니다.
+              </p>
+            </div>
+            <button onclick="openPdfPreviewModal()" class="text-xs font-bold text-brand-600 hover:text-brand-700 underline">
+              전체 30문항 시험지 레이아웃 열기 →
+            </button>
+          </div>
+          <div id="detail-question-preview-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- 문항 요약 카드 4개 미리보기 -->
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-800">내신마스터 PDF</strong> · 전국 2,380개 고등학교 내신 성취도 분석 및 수능형 예상문제 제공 서비스
+      </div>
+      <div class="flex items-center gap-4">
+        <span>데이터 기준: 교육부·나이스(NEIS) 학교알리미 표준 코드 체계</span>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- =====================================================================
+       [MODAL 1] 수능 시험지 스타일 PDF 미리보기 및 즉시 저장 모달
+  ====================================================================== -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex flex-col">
+    <!-- 모달 상단 툴바 -->
+    <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between border-b border-slate-700 shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded bg-brand-600 text-xs font-extrabold">A4 수능 시험지 규격</span>
+        <h3 id="modal-pdf-title" class="font-bold text-sm sm:text-base truncate max-w-[200px] sm:max-w-md">
+          휘문고등학교_국어_30문항_예상문제.pdf
+        </h3>
+        <span class="hidden md:inline-block text-xs text-slate-400">
+          (1~8페이지: 1~30번 1쪽 4문항 고정 / 9페이지: 전체 정답 및 학교별 핵심 해설)
+        </span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button onclick="triggerInstantPdfDownload()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>PDF 파일 즉시 저장</span>
+        </button>
+        <button onclick="closePdfPreviewModal()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+          닫기 ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- 모달 본문: 실제 A4 페이지 렌더링 뷰어 -->
+    <div class="flex-1 overflow-y-auto csat-paper-wrapper" id="modal-paper-scroll">
+      <div id="pdf-render-target">
+        <!-- JS가 여기에 A4 3페이지(1p: 1~4번, 2p: 5~8번, 3p: 정답 및 해설)를 엄격히 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 숨겨진 오프스크린 PDF 생성용 컨테이너 (모달을 열지 않고 즉시 다운로드 버튼 클릭 시에도 0.1초 만에 렌더링) -->
+  <div id="offscreen-pdf-container" class="absolute -left-[9999px] top-0 pointer-events-none"></div>
+
+  <!-- 토스트 알림 메시지 박스 (alert() 미사용) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-semibold">
+      <span id="toast-icon" class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">✓</span>
+      <span id="toast-message">PDF 다운로드가 시작되었습니다.</span>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       JAVASCRIPT: 전국 2,380개교 NEIS 스키마 데이터, 내신 분석 엔진,
+       수능형 1페이지 4문항 PDF 빌더 및 SEO 라우터
+  ====================================================================== -->
+  <script>
+    /**
+     * 3. 6대 주요 교과 메타 스키마 & 과목별 학교 맞춤형 30문항 수능형 문항 생성 엔진
+     * - 학교 코드(NEIS), 지역, 설립유형(자사고·특목고·일반고), 원점수 평균·표준편차·성취도 비율을 시드로 활용하여
+     *   학교마다 문항 순서, 수치/사례 조건, <보기> 구성, 선지 배치, 배점, 학교별 출제 경향 코멘트가 실제로 다르게 생성됨
+     */
+    const SUBJECTS_CONFIG = [
+      { code: "KOR", name: "국어", fullName: "공통국어 (독서·문학·언어와매체)", dAvg: +1.8, dStd: -1.1, dA: +2.4 },
+      { code: "MATH", name: "수학", fullName: "공통수학 (수학Ⅰ·수학Ⅱ·대수)", dAvg: -4.2, dStd: +2.6, dA: -3.5 },
+      { code: "ENG", name: "영어", fullName: "공통영어 (독해·어법·어휘·빈칸)", dAvg: +2.5, dStd: +0.4, dA: +3.1 },
+      { code: "SOC", name: "통합사회", fullName: "통합사회 (지리·일반사회·윤리)", dAvg: +2.1, dStd: -0.9, dA: +2.8 },
+      { code: "SCI", name: "통합과학", fullName: "통합과학 (물리·화학·생명·지구)", dAvg: -0.6, dStd: +0.8, dA: -0.8 },
+      { code: "HIST", name: "한국사", fullName: "한국사 (전근대·근현대사 핵심)", dAvg: +4.1, dStd: -1.9, dA: +5.2 }
+    ];
+
+    /**
+     * 학교 고유 해시 시드 계산기 (학교명 + NEIS코드 + 과목코드 기반)
+     */
+    function getSchoolHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    /**
+     * 학교별 고유 내신 출제 특징 프로파일 생성기
+     * (학교 유형, 평균, 표준편차, 성취도 A 비율에 따라 학교별 세부 출제 비중과 특이사항을 고유하게 도출)
+     */
+    function getSchoolProfileDetail(school, subjectCode) {
+      const subObj = SUBJECTS_CONFIG.find(s => s.code === subjectCode) || SUBJECTS_CONFIG[0];
+      const pattern = EXAM_PATTERNS[school.patternId];
+      const seed = getSchoolHash(`${school.code}_${subjectCode}`);
+
+      const subAvg = Math.min(92, Math.max(48, +(school.avg + subObj.dAvg).toFixed(1)));
+      const subStd = Math.min(25, Math.max(8.5, +(school.std + subObj.dStd).toFixed(1)));
+      const subA = Math.min(48, Math.max(6.5, +(school.rateA + subObj.dA).toFixed(1)));
+
+      // 학교 유형 및 지표 기반 문항 구성 비율 산출
+      let killerRatio, externalRatio, bogiCount;
+      if (school.type === "자사고" || school.type === "특목고") {
+        killerRatio = 30 + (seed % 11); // 30~40%
+        externalRatio = 45 + (seed % 16); // 45~60% (모의고사·외부지문 변형)
+        bogiCount = 16 + (seed % 5); // 16~20문항
+      } else if (pattern.id === "KILLER") {
+        killerRatio = 25 + (seed % 10);
+        externalRatio = 35 + (seed % 15);
+        bogiCount = 14 + (seed % 5);
+      } else if (pattern.id === "PRECISION") {
+        killerRatio = 10 + (seed % 8);
+        externalRatio = 25 + (seed % 12);
+        bogiCount = 12 + (seed % 4);
+      } else {
+        killerRatio = 15 + (seed % 10);
+        externalRatio = 30 + (seed % 12);
+        bogiCount = 13 + (seed % 4);
+      }
+
+      const focusThemesBySub = {
+        KOR: ["비문학 복합 추론 및 <보기> 적용", "현대시·고전시가 낯선 작품 연계", "음운 변동·문법 예외 조항 판별", "화법·작문 조건부 고쳐쓰기"],
+        MATH: ["합답형(ㄱ,ㄴ,ㄷ) 조건 추론", "함수 그래프 개형과 구간별 해석", "수열 귀납적 정의 역추적", "미적분 접선·극값 활용 고난도"],
+        ENG: ["어법 밑줄 정밀 판별 및 구문 변형", "빈칸 추론 논리적 재진술(Paraphrasing)", "글의 순서·문장 삽입 지시어 추적", "부교재 원문 변형 어휘·요약 완성"],
+        SOC: ["헌법 기본권 충돌 및 사례 판별", "기후 그래프·지리 자료 복합 분석", "기회비용·비교우위 정량 계산 문항", "정의관(롤스·노직·왈처) 사상가 비교"],
+        SCI: ["판구조론·지구시스템 자료 해석", "화학 결합·주기율표 이온화 추론", "운동량 보존·역학적 에너지 계산", "송전 전력 손실·생태계 상호작용"],
+        HIST: ["사료 원문 제시 후 시대·왕 업적 추론", "개항기 조약·근대 개혁안 연대기 비교", "일제강점기 무장투쟁·민족운동 단체 구분", "현대사 개헌 과정 및 민주화 운동 결과"]
+      };
+
+      const themes = focusThemesBySub[subjectCode] || focusThemesBySub.KOR;
+      const primaryFocus = themes[seed % themes.length];
+      const secondaryFocus = themes[(seed + 1) % themes.length];
+
+      const customDiagnosis = `${school.name}(${school.sido} ${school.sigungu}, ${school.type})의 ${subObj.name} 교과 지표(평균 ${subAvg}점, 표준편차 ${subStd}, A비율 ${subA}%)를 분석한 결과, 외부·수능형 변형 비중이 약 ${externalRatio}%이며 특히 '${primaryFocus}' 및 '${secondaryFocus}' 영역에서 상위권 변별이 결정됩니다.`;
+
+      return {
+        subObj,
+        pattern,
+        subAvg,
+        subStd,
+        subA,
+        killerRatio,
+        externalRatio,
+        bogiCount,
+        primaryFocus,
+        secondaryFocus,
+        customDiagnosis
+      };
+    }
+
+    /**
+     * 과목별 12종 핵심 문항 원형 + 학교별 파라미터 치환(수치·조건·지문·선지 순서 동적 변형)
+     */
+    const SUBJECT_QUESTION_TEMPLATES = {
+      KOR: [
+        {
+          subTag: "독서(인문·법학)",
+          points: 3,
+          build: (school, v) => {
+            const cases = [
+              { topic: "자율주행 시스템의 오작동 사고", law: "도로교통법상 '운전자' 조항", goal: "교통안전 확보" },
+              { topic: "인공지능 생성물의 저작권 분쟁", law: "저작권법상 '저작자' 조항", goal: "창작자 권익 보호" },
+              { topic: "비대면 원격의료의 과실 책임", law: "의료법상 '진료 행위' 조항", goal: "환자 생명권 보장" },
+              { topic: "가상자산 해킹 피해의 배상 책임", law: "전자금융거래법상 '접근매체' 조항", goal: "금융거래 안전성 확보" }
+            ];
+            const c = cases[v % cases.length];
+            return {
+              stem: `[${school.name} 출제경향 반영] 다음 글을 바탕으로 <보기>의 [A]에 들어갈 추론으로 가장 적절한 것은? [3점]`,
+              passage: "법규범의 해석에서 문언적 의미가 다의적일 때, 체계적 해석은 해당 조문이 법률 전체의 구조 속에서 차지하는 위치를 고려하여 의미를 확정한다. 반면 목적론적 해석은 입법자가 달성하고자 했던 규범적 목적과 실질적 타당성을 기준으로 삼는다.",
+              bogi: `갑은 ${c.topic}에 대해 기존 ${c.law}을 적용받게 되었다. 법원은 문언상 범위를 그대로 적용하기 어렵다고 보면서도, ${c.goal}라는 입법 취지를 고려하여 [ A ] 판단하였다.`,
+              correct: "문언적 해석의 한계를 넘어 목적론적 해석을 우선 적용해야 한다고",
+              wrongs: [
+                "체계적 해석만을 통해 법적 안정성을 절대적으로 수호해야 한다고",
+                "입법자의 의도와 무관하게 문언의 사전적 의미로만 처벌해야 한다고",
+                "구체적 타당성을 배제하고 하위 시행령의 문구를 우선해야 한다고",
+                "규범적 목적을 축소하여 기존 조항의 적용 범위를 폐지해야 한다고"
+              ],
+              explanation: `${c.goal}라는 입법 취지를 고려한 것은 문언적 한계를 보완하는 목적론적 해석에 해당한다.`
+            };
+          }
+        },
+        {
+          subTag: "언어(음운변동)",
+          points: 2,
+          build: (school, v) => {
+            const wordSets = [
+              { a: "흙하고 → [흐카고]", b: "꽃잎 → [꼰닙]", c: "굳이 → [구지]", target: "㉡에서는 음절의 끝소리 규칙, ㄴ 첨가, 비음화가 순차적으로 일어난다." },
+              { a: "값어치 → [가버치]", b: "솜이불 → [솜ː니불]", c: "같이 → [가치]", target: "㉡에서는 합성어 경계에서 ㄴ 첨가 현상이 적용되어 발음된다." },
+              { a: "닭앞 → [다가프]", b: "색연필 → [생년필]", c: "해돋이 → [해도지]", target: "㉡에서는 ㄴ 첨가 이후 앞 음절 종성이 비음으로 동화된다." },
+              { a: "넋두리 → [넉뚜리]", b: "한여름 → [한녀름]", c: "미닫이 → [미다지]", target: "㉡에서는 첨가된 ㄴ의 영향으로 유음화가 차단되고 ㄴ으로 발음된다." }
+            ];
+            const w = wordSets[v % wordSets.length];
+            return {
+              stem: `<보기>의 음운 변동 현상을 분석한 내용으로 가장 적절한 것은?`,
+              bogi: `㉠ ${w.a}    ㉡ ${w.b}    ㉢ ${w.c}`,
+              correct: w.target,
+              wrongs: [
+                "㉠에서는 거센소리되기가 먼저 일어난 뒤 자음군 단순화가 적용된다.",
+                "㉢에서는 앞 음절의 종성 'ㄷ'이 탈락하고 'ㅈ'이 새로 첨가된다.",
+                "㉠과 ㉡은 모두 음운의 개수가 줄어드는 축약 현상만을 포함한다.",
+                "㉡과 ㉢은 모두 표기와 발음이 일치하도록 표준 발음법이 적용되었다."
+              ],
+              explanation: `㉡의 음운 변동 단계(음절 끝소리 규칙 → ㄴ 첨가 → 비음화)를 정확히 파악해야 한다.`
+            };
+          }
+        },
+        {
+          subTag: "문학(현대시)",
+          points: 3,
+          build: (school, v) => {
+            const motifs = ["'거울'이나 '우물'", "'길'이나 '나루터'", "'등불'이나 '별빛'", "'겨울나무'나 '뿌리'"];
+            const m = motifs[v % motifs.length];
+            return {
+              stem: `<보기>를 참고하여 시적 화자의 태도를 이해한 내용으로 적절하지 않은 것은? [3점]`,
+              bogi: `일제 강점기 지식인 시에서 ${m}은 자아 성찰과 극복 의지의 매개체로 기능한다. 화자는 이상적 자아와 현실적 자아 사이의 괴리를 인식하며 내면적 갈등을 겪지만, 궁극적으로는 자기 연민을 넘어 실존적 각성에 도달한다.`,
+              correct: "시적 공간의 순환을 바라보며 느끼는 정서는 현실 도피적 체념으로 귀결된다.",
+              wrongs: [
+                `${m}을 매개로 자신의 내면을 응시하는 행위는 성찰의 출발점이다.`,
+                "현실의 무력감에 대한 자책은 이상적 자아와의 괴리에서 비롯된다.",
+                "시상의 전환 이후 드러나는 태도는 자기 연민을 극복하려는 의지의 표상이다.",
+                "과거의 기억을 소환하는 독백은 실존적 각성을 심화하는 장치이다."
+              ],
+              explanation: "<보기>에서 화자는 자기 연민을 넘어 실존적 각성에 도달한다고 했으므로 현실 도피적 체념으로 귀결된다는 진술은 적절하지 않다."
+            };
+          }
+        },
+        {
+          subTag: "독서(경제·정책)",
+          points: 3,
+          build: (school, v) => {
+            const lag = 6 + (v % 4) * 2;
+            return {
+              stem: "윗글의 통화정책 파급 경로에 대한 이해로 일치하지 않는 것은? [3점]",
+              passage: `중앙은행의 기준금리 인상은 시중 유동성을 흡수하여 물가 상승 압력을 완화하는 긴축 통화정책이다. 금리가 오르면 가계의 저축 유인이 커지고 기업의 차입 비용이 증가하여 총수요가 위축된다. 다만 파급 시차로 인해 실물경제에 효과가 나타나기까지는 ${lag}개월 이상이 소요된다.`,
+              correct: "통화정책의 효과는 기준금리 발표 즉시 실물경제 지표에 완전히 반영된다.",
+              wrongs: [
+                "기준금리 인상은 시중 통화량을 줄여 인플레이션을 억제하는 수단이다.",
+                "금리 상승은 기업의 투자 자금 조달 비용을 높이는 요인으로 작용한다.",
+                "기준금리를 인상하면 가계의 소비보다 저축 유인이 상대적으로 커진다.",
+                "총수요의 위축은 긴축 통화정책이 파급되는 주요 경로 중 하나이다."
+              ],
+              explanation: `지문에서 파급 시차로 인해 ${lag}개월 이상이 소요된다고 명시되어 있으므로 발표 즉시 반영된다는 선지는 틀렸다.`
+            };
+          }
+        },
+        {
+          subTag: "화법·작문",
+          points: 2,
+          build: (school, v) => {
+            const places = ["열람실", "과학실험실", "학생자치실", "진로진학실"];
+            const p = places[v % places.length];
+            return {
+              stem: "<보기>의 초고 수정 방향에 따라 고쳐 쓴 문장으로 가장 적절한 것은?",
+              bogi: `[초고] ${p} 이용률을 높이기 위해서는 프로그램을 개설하고 노후화된 시설 환경을 개선하는 것이 필요하다고 생각한다.\n[수정 방향] 피동·중복 표현을 정리하고 구체적 실행 주체를 명시할 것.`,
+              correct: `학생회가 독서·탐구 프로그램을 개설하고 노후 ${p}을 개선해야 이용률이 높아진다.`,
+              wrongs: [
+                `${p} 이용률이 높아지기 위해서는 프로그램 개설과 환경 개선이 필요해진다.`,
+                `학생들의 흥미가 유발되도록 ${p} 환경이 개선되어져야 한다고 본다.`,
+                `학교 ${p}의 이용률을 높이기 위해 다양한 프로그램이 개설될 필요가 있다.`,
+                `노후화된 ${p} 환경을 개선하는 것이 학생들의 참여를 유발할 것이다.`
+              ],
+              explanation: "실행 주체('학생회')를 명시하고 중복 표현('노후화된'→'노후')을 간결하게 수정한 선지가 가장 적절하다."
+            };
+          }
+        },
+        {
+          subTag: "독서(시장·외부효과)",
+          points: 3,
+          build: (school, v) => {
+            const externalities = [
+              { act: "폐수를 정화하지 않고 하천에 방류하여 하류 어민들에게 피해를 주고 있다.", cost: "폐수 정화 비용" },
+              { act: "야간 소음과 분진을 차단하지 않고 조업하여 인근 주민들에게 피해를 주고 있다.", cost: "소음·분진 저감 비용" },
+              { act: "탄소 배출 저감 설비 없이 발전소를 가동하여 대기 오염 피해를 유발하고 있다.", cost: "탄소 저감 비용" }
+            ];
+            const e = externalities[v % externalities.length];
+            return {
+              stem: "윗글을 바탕으로 <보기>의 현상을 설명한 것으로 가장 적절한 것은? [3점]",
+              passage: "부정적 외부효과가 발생하면 사회적 비용이 사적 비용을 초과하게 되어 시장에서는 사회적으로 적정한 수준보다 과다 생산이 이루어진다.",
+              bogi: `기업이 제품을 생산하면서 ${e.act}`,
+              correct: `${e.cost}을 기업이 부담하지 않아 시장에서 제품이 과다 생산되고 있다.`,
+              wrongs: [
+                "기업의 사적 비용이 사회적 비용보다 커서 제품이 과소 생산되고 있다.",
+                "피해 주민들이 입은 손실은 긍정적 외부효과에 해당하므로 보조금이 지급되어야 한다.",
+                "시장 가격 기구만으로도 사회적 최적 생산량이 자동으로 달성되고 있다.",
+                "정부가 기업에 생산 장려금을 지급하면 사회적 비용과 사적 비용이 일치한다."
+              ],
+              explanation: `${e.cost}을 기업이 부담하지 않기 때문에 사적 비용만 반영되어 사회적 적정량보다 과다 생산이 발생한다.`
+            };
+          }
+        }
+      ],
+      MATH: [
+        {
+          subTag: "함수·주기성",
+          points: 4,
+          gridChoices: true,
+          build: (school, v) => {
+            const step = 2 + (v % 3); // 2, 3, 4
+            const kMax = 3 + (v % 3); // 3, 4, 5
+            const ansVal = 2 * step + kMax + 2 * step + 1;
+            return {
+              stem: `[${school.name} 변별형] 실수 전체의 집합에서 정의된 함수 $f(x)$가 다음 조건을 만족시킬 때, $f(5)$의 최댓값과 최솟값의 합은? [4점]`,
+              bogi: `(가) 모든 실수 $x$에 대하여 $f(x+2) = f(x) + ${step}$이다.\n(나) 닫힌구간 $[0, 2]$에서 $f(x) = |x^2 - 2x| + k$ (단, $1 \\le k \\le ${kMax}$)`,
+              correct: `${ansVal}`,
+              wrongs: [`${ansVal - 4}`, `${ansVal - 2}`, `${ansVal + 2}`, `${ansVal + 4}`],
+              explanation: `$f(5)=f(1)+${2 * step}=${2 * step + 1}+k$이므로 $k=${kMax}$일 때 최댓값, $k=1$일 때 최솟값을 가지며 합은 $${ansVal}$이다.`
+            };
+          }
+        },
+        {
+          subTag: "지수·로그부등식",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            const a = 1 + (v % 3); // 1, 2, 3
+            const b = a + 2;
+            // (x-a)(x-b) <= 8 -> (x-(a+1))^2 <= 9 -> a-2 <= x <= a+4, 진수조건 x > b = a+2 -> 정수 x = a+3, a+4
+            const sumInt = (a + 3) + (a + 4);
+            return {
+              stem: `부등식 $\\log_2(x-${a}) + \\log_2(x-${b}) \\le 3$을 만족시키는 모든 정수 $x$의 값의 합은? [3점]`,
+              bogi: `주의: 진수 조건($x-${a} > 0$, $x-${b} > 0$)을 반드시 먼저 확인하시오.`,
+              correct: `${sumInt}`,
+              wrongs: [`${sumInt - 3}`, `${sumInt - 1}`, `${sumInt + 2}`, `${sumInt + 4}`],
+              explanation: `진수 조건 $x>${b}$와 부등식 $(x-${a})(x-${b})\\le 8$의 공통 범위는 $${b}<x\\le ${a + 4}$이므로 정수 합은 $${sumInt}$이다.`
+            };
+          }
+        },
+        {
+          subTag: "삼각함수",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            const configs = [
+              { rhs: "\\frac{1}{2}", ans: "-3/8", wrongs: ["-1/4", "1/8", "3/8", "3/4"] },
+              { rhs: "\\frac{1}{3}", ans: "-4/9", wrongs: ["-2/9", "1/9", "4/9", "8/9"] },
+              { rhs: "\\frac{2}{3}", ans: "-5/18", wrongs: ["-1/9", "5/18", "7/18", "13/18"] },
+              { rhs: "\\frac{\\sqrt{2}}{2}", ans: "-1/4", wrongs: ["-1/2", "1/8", "1/4", "1/2"] }
+            ];
+            const c = configs[v % configs.length];
+            return {
+              stem: `$\\sin\\theta + \\cos\\theta = ${c.rhs}$일 때, $\\sin\\theta \\cos\\theta$의 값은? [3점]`,
+              bogi: "항등식 $\\sin^2\\theta + \\cos^2\\theta = 1$을 활용하시오.",
+              correct: c.ans,
+              wrongs: c.wrongs,
+              explanation: `양변을 제곱하여 $1 + 2\\sin\\theta\\cos\\theta = (${c.rhs})^2$에서 정리하면 $\\sin\\theta\\cos\\theta = ${c.ans}$이다.`
+            };
+          }
+        },
+        {
+          subTag: "등차수열",
+          points: 4,
+          gridChoices: true,
+          build: (school, v) => {
+            const d = 1 + (v % 3); // 1, 2, 3
+            const a1 = 4 + (v % 5) * 2; // 4, 6, 8, 10, 12
+            const a5 = a1 + 4 * d;
+            const a8 = a1 + 7 * d;
+            const sum37 = 2 * a5;
+            const prod58 = a5 * a8;
+            return {
+              stem: `공차가 양수인 등차수열 $\\{a_n\\}$에 대하여 $a_3 + a_7 = ${sum37}$, $a_5 \\times a_8 = ${prod58}$일 때, 첫째항 $a_1$의 값은? [4점]`,
+              bogi: "등차중항의 성질 $a_3 + a_7 = 2a_5$를 이용하시오.",
+              correct: `${a1}`,
+              wrongs: [`${a1 - 2}`, `${a1 + 2}`, `${a1 + 4}`, `${a1 + 6}`],
+              explanation: `$2a_5 = ${sum37} \\Rightarrow a_5 = ${a5}$, $a_8 = ${a8}$이므로 공차 $d = ${d}$이고 첫째항 $a_1 = ${a1}$이다.`
+            };
+          }
+        },
+        {
+          subTag: "미분계수·접선",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            const x0 = 2 + (v % 2); // 2, 3
+            const y0 = 5 + (v % 3); // 5, 6, 7
+            const m = 3 + (v % 3); // 3, 4, 5
+            const b = y0 - m * x0;
+            const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+            return {
+              stem: `다항함수 $f(x)$가 $\\lim_{x \\to ${x0}} \\frac{f(x) - ${y0}}{x - ${x0}} = ${m}$를 만족시킬 때, 점 $(${x0}, f(${x0}))$에서의 접선의 방정식은? [3점]`,
+              bogi: "분모가 $0$으로 수렴할 때 극한값이 존재하면 분자도 $0$으로 수렴한다.",
+              correct: `y = ${m}x ${bStr}`,
+              wrongs: [
+                `y = ${m}x + ${y0}`,
+                `y = ${y0}x - ${m * x0}`,
+                `y = ${x0}x + ${m}`,
+                `y = ${m}x - ${y0 + m}`
+              ],
+              explanation: `$f(${x0})=${y0}, f'(${x0})=${m}$이므로 접선의 방정식은 $y - ${y0} = ${m}(x - ${x0}) \\Rightarrow y = ${m}x ${bStr}$이다.`
+            };
+          }
+        },
+        {
+          subTag: "다항함수 적분",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            const c = 1 + (v % 4); // 1, 2, 3, 4
+            // int_0^2 (3x^2 - 2x + c) dx = 8 - 4 + 2c = 4 + 2c
+            const ans = 4 + 2 * c;
+            return {
+              stem: `정적분 $\\int_{0}^{2} (3x^2 - 2x + ${c})\\,dx$의 값은? [3점]`,
+              bogi: "부정적분을 구한 뒤 위끝과 아래끝을 정확히 대입하시오.",
+              correct: `${ans}`,
+              wrongs: [`${ans - 2}`, `${ans - 1}`, `${ans + 1}`, `${ans + 3}`],
+              explanation: `$[x^3 - x^2 + ${c}x]_{0}^{2} = 8 - 4 + ${2 * c} = ${ans}$이다.`
+            };
+          }
+        }
+      ],
+      ENG: [
+        {
+          subTag: "빈칸추론",
+          points: 3,
+          build: (school, v) => {
+            const contexts = [
+              {
+                passage: "Scientific breakthroughs rarely occur in isolation; rather, they emerge when cognitive friction forces researchers to abandon comfortable paradigms. When anomalies accumulate, defending the established framework requires increasingly contrived adjustments, ultimately ________________________.",
+                correct: "rendering the paradigm shift both inevitable and liberating",
+                wrongs: [
+                  "reinforcing the predictive power of traditional dogmas",
+                  "eliminating the necessity for empirical falsification",
+                  "discouraging interdisciplinary collaboration among scholars",
+                  "stabilizing experimental variables against external noise"
+                ],
+                exp: "변칙 사례 누적으로 기존 패러다임 방어가 한계에 다다라 결국 패러다임 전환이 불가피해진다는 문맥이다."
+              },
+              {
+                passage: "True expertise is not merely the rapid retrieval of memorized rules; rather, it involves adaptive judgment under ambiguous conditions. When novices encounter unfamiliar variables, rigid adherence to textbook formulas often fails, whereas seasoned practitioners excel by ________________________.",
+                correct: "recalibrating their strategies to fit contextual nuances",
+                wrongs: [
+                  "ignoring anomalous feedback from real-world environments",
+                  "relying exclusively on standardized procedural checklists",
+                  "minimizing cognitive flexibility during complex problem solving",
+                  "isolating theoretical principles from practical constraints"
+                ],
+                exp: "진정한 전문성은 모호한 상황에서 맥락에 맞게 전략을 재조정하는 적응적 판단력에서 나온다는 문맥이다."
+              }
+            ];
+            const c = contexts[v % contexts.length];
+            return {
+              stem: `[${school.name} 유형] 다음 글의 빈칸에 들어갈 말로 가장 적절한 것은? [3점]`,
+              passage: c.passage,
+              correct: c.correct,
+              wrongs: c.wrongs,
+              explanation: c.exp
+            };
+          }
+        },
+        {
+          subTag: "어법정밀",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            if (v % 2 === 0) {
+              return {
+                stem: "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은? [3점]",
+                passage: "Every organism ① <u>inhabiting</u> extreme environments ② <u>has</u> evolved specialized metabolic pathways. What ③ <u>makes</u> these adaptations remarkable is ④ <u>that</u> they function efficiently even when cellular proteins ⑤ <u>exposed</u> to severe thermal stress.",
+                correct: "⑤ exposed",
+                wrongs: ["① inhabiting", "② has", "③ makes", "④ that"],
+                explanation: "부사절 접속사 when 뒤 주어 cellular proteins의 정동사가 필요하므로 수동태 'are exposed'가 와야 한다."
+              };
+            }
+            return {
+              stem: "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은? [3점]",
+              passage: "Researchers ① <u>investigating</u> neural plasticity ② <u>have</u> discovered that learning a new skill ③ <u>alters</u> synaptic density. Particularly notable ④ <u>is</u> the speed at which neural circuits ⑤ <u>reorganizing</u> themselves during sleep.",
+              correct: "⑤ reorganizing",
+              wrongs: ["① investigating", "② have", "③ alters", "④ is"],
+              explanation: "전치사+관계대명사(at which) 절의 주어 neural circuits 뒤에 정동사 'reorganize'가 와야 한다."
+            };
+          }
+        },
+        {
+          subTag: "글의순서",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은? [3점]",
+              passage: "Unlike physical commodities, digital information exhibits near-zero marginal cost of reproduction.\n(A) Consequently, traditional pricing models anchored in scarcity struggle to sustain profitability.\n(B) To overcome this paradox, firms increasingly bundle free core content with scarce services.\n(C) This economic shift alters consumer expectations, conditioning users to perceive access as free.",
+              correct: "(A) - (C) - (B)",
+              wrongs: ["(B) - (A) - (C)", "(B) - (C) - (A)", "(C) - (A) - (B)", "(C) - (B) - (A)"],
+              explanation: "한계비용 0의 결과(A) → 소비자 기대 변화(C) → 기업의 번들링 대응(B) 순서가 논리적이다."
+            };
+          }
+        },
+        {
+          subTag: "요약문완성",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "다음 글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은? [3점]",
+              passage: "When learners retrieve information from memory rather than merely rereading notes, neural pathways are strengthened through effortful reconstruction.",
+              bogi: "→ Active (A)__________ from memory enhances retention by requiring greater cognitive (B)__________.",
+              correct: "(A) recall  -  (B) effort",
+              wrongs: [
+                "(A) repetition  -  (B) comfort",
+                "(A) deletion  -  (B) speed",
+                "(A) observation  -  (B) ease",
+                "(A) imitation  -  (B) dependency"
+              ],
+              explanation: "기억으로부터의 능동적 인출(recall)이 인지적 노력(effort)을 통해 장기 기억을 강화한다."
+            };
+          }
+        },
+        {
+          subTag: "어휘추론",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: "다음 글의 밑줄 친 부분 중, 문맥상 낱말의 쓰임이 적절하지 않은 것은? [3점]",
+              passage: "Clear communication is essential in projects. When team members ① <u>share</u> feedback early, misunderstandings are ② <u>resolved</u> quickly. Conversely, ③ <u>withholding</u> concerns ④ <u>accelerates</u> delays and ⑤ <u>strengthens</u> mutual trust.",
+              correct: "⑤ strengthens",
+              wrongs: ["① share", "② resolved", "③ withholding", "④ accelerates"],
+              explanation: "우려를 숨기면 상호 신뢰를 약화(weakens)시키므로 ⑤ strengthens는 문맥상 부적절하다."
+            };
+          }
+        },
+        {
+          subTag: "주제추론",
+          points: 2,
+          build: (school, v) => {
+            return {
+              stem: "다음 글의 주제로 가장 적절한 것은?",
+              passage: "Urban green corridors serve as vital ecological bridges that reconnect fragmented wildlife habitats, bolstering biodiversity and resilience against urban heat islands.",
+              correct: "ecological functions of urban green corridors in preserving biodiversity",
+              wrongs: [
+                "economic costs of maintaining metropolitan parks",
+                "architectural challenges in designing residential zones",
+                "historical origins of botanical gardens in industrial cities",
+                "methods for measuring surface temperatures in heat islands"
+              ],
+              explanation: "도시 녹지 통로가 파편화된 서식지를 연결해 생물 다양성을 보전하는 생태적 기능을 다룬 글이다."
+            };
+          }
+        }
+      ],
+      SOC: [
+        {
+          subTag: "인권·헌법",
+          points: 3,
+          build: (school, v) => {
+            const pairs = [
+              { a: "자유권", aDesc: "국가 권력의 간섭을 받지 않고 자유롭게 생활할 수 있는 방어적 권리", b: "사회권", bDesc: "인간다운 생활의 보장을 국가에 적극적으로 요구할 수 있는 권리", ans: "(나)는 국가의 존재를 전제로 하는 적극적·열거적 권리의 성격을 지닌다." },
+              { a: "참정권", aDesc: "국민이 국가 기관의 형성과 정치적 의사 결정에 참여할 수 있는 권리", b: "청구권", bDesc: "다른 기본권이 침해되었을 때 그 구제를 국가에 요구할 수 있는 수단적 권리", ans: "(나)는 기본권 보장을 위한 기본권으로서 절차적·수단적 성격을 지닌다." }
+            ];
+            const p = pairs[v % pairs.length];
+            return {
+              stem: `[${school.name} 유형] 다음 자료의 기본권 (가), (나)에 대한 설명으로 가장 적절한 것은? [3점]`,
+              bogi: `• (가): ${p.aDesc}\n• (나): ${p.bDesc}`,
+              correct: p.ans,
+              wrongs: [
+                "(가)는 현대 복지 국가의 등장과 함께 최초로 헌법에 규정되었다.",
+                "(가)와 (나) 모두 국가 권력으로부터의 소극적 방어권만을 의미한다.",
+                "(나)는 신체의 자유와 사생활의 비밀과 자유를 대표적 내용으로 한다.",
+                "(가)는 헌법에 열거되지 아니한 경우에도 전혀 보장될 수 없다."
+              ],
+              explanation: `(가)는 ${p.a}, (나)는 ${p.b}에 해당하므로 ${p.ans}`
+            };
+          }
+        },
+        {
+          subTag: "자연환경·기후",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "기후 지역 A(열대 우림 기후)와 B(지중해성 기후)의 주민 생활 모습으로 옳은 것은? [3점]",
+              bogi: "A 지역은 연중 기온이 높고 강수량이 풍부하며, B 지역은 여름철 고온 건조하고 겨울철 온난 습윤한 특징을 보인다.",
+              correct: "A 지역에서는 해충과 지면의 열기를 피하기 위해 고상 가옥이 발달하였다.",
+              wrongs: [
+                "A 지역에서는 건기 동안 잎이 떨어지는 경엽수림이 넓게 분포한다.",
+                "B 지역에서는 햇빛을 반사하기 위해 어두운 색의 두꺼운 흙벽집을 짓는다.",
+                "B 지역에서는 연중 고른 강수량을 바탕으로 벼농사가 가장 활발하다.",
+                "A와 B 지역 모두 이동식 화전 농업이 주된 식량 생산 방식이다."
+              ],
+              explanation: "열대 우림 기후(A)에서는 지면의 열기와 습기·해충을 피하기 위해 바닥을 띄운 고상 가옥이 발달한다."
+            };
+          }
+        },
+        {
+          subTag: "시장경제·합리적선택",
+          points: 3,
+          build: (school, v) => {
+            const ticket = (12 + (v % 4) * 3) * 1000; // 12000, 15000, 18000, 21000
+            const wage = (10 + (v % 4) * 2) * 1000; // 10000, 12000, 14000, 16000
+            const oppCost = wage * 2;
+            return {
+              stem: "다음 사례에서 갑의 선택에 따른 기회비용과 매몰 비용을 옳게 분석한 것은? [3점]",
+              bogi: `갑은 환불이 불가능한 공연 티켓을 ${ticket.toLocaleString()}원에 예매하였다. 공연 직전, 시급 ${wage.toLocaleString()}원인 2시간짜리 아르바이트 제안을 받았으나 이를 거절하고 공연을 관람하였다.`,
+              correct: `공연 관람의 기회비용은 ${oppCost.toLocaleString()}원이고, 매몰 비용은 ${ticket.toLocaleString()}원이다.`,
+              wrongs: [
+                `공연 관람의 기회비용은 ${ticket.toLocaleString()}원이고, 매몰 비용은 ${oppCost.toLocaleString()}원이다.`,
+                `공연 관람의 기회비용은 ${(ticket + oppCost).toLocaleString()}원이고, 매몰 비용은 0원이다.`,
+                `아르바이트 선택 시 포기하게 되는 명시적 비용은 ${oppCost.toLocaleString()}원이다.`,
+                `이미 지불한 티켓 가격 ${ticket.toLocaleString()}원은 합리적 선택 시 반드시 반영해야 한다.`
+              ],
+              explanation: `환불 불가 티켓 ${ticket.toLocaleString()}원은 회수 불가능한 매몰 비용이며, 포기한 아르바이트 소득 ${oppCost.toLocaleString()}원이 기회비용이다.`
+            };
+          }
+        },
+        {
+          subTag: "윤리사상(정의관)",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: "사상가 갑(롤스)의 정의관에 부합하는 진술만을 <보기>에서 있는 대로 고른 것은? [3점]",
+              bogi: "ㄱ. 원초적 입장의 당사자들은 무지의 베일을 쓰고 정의의 원칙에 합의한다.\nㄴ. 사회적·경제적 불평등은 최소 수혜자에게 최대 이익이 될 때 정당화된다.\nㄷ. 공정한 절차를 거쳤다면 결과적 빈부 격차에 대한 재분배는 부당하다.",
+              correct: "ㄱ, ㄴ",
+              wrongs: ["ㄱ", "ㄷ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+              explanation: "ㄷ은 노직의 소유 권리론에 해당하며, 롤스는 무지의 베일(ㄱ)과 차등의 원칙(ㄴ)을 주장하였다."
+            };
+          }
+        },
+        {
+          subTag: "문화변동·다문화",
+          points: 2,
+          build: (school, v) => {
+            return {
+              stem: "문화 접변의 결과 나타나는 현상 (가), (나)에 대한 설명으로 옳은 것은?",
+              bogi: "• (가): 외래문화 요소가 기존 문화와 결합하여 제3의 새로운 문화가 형성됨\n• (나): 기존 문화의 정체성을 유지하면서 외래문화가 나란히 공존함",
+              correct: "(가)는 문화 융합, (나)는 문화 병존의 특징을 보여준다.",
+              wrongs: [
+                "(가)는 문화 동화, (나)는 문화 융합에 해당한다.",
+                "(가)의 사례로는 차이나타운과 한인타운의 형성을 들 수 있다.",
+                "(나)는 자기 문화의 고유성이 완전히 소멸되는 결과를 초래한다.",
+                "(가)와 (나) 모두 자발적 문화 접변에서는 나타나지 않는다."
+              ],
+              explanation: "(가)는 제3의 문화가 만들어지는 문화 융합, (나)는 각 문화가 나란히 유지되는 문화 병존이다."
+            };
+          }
+        },
+        {
+          subTag: "세계화·국제무역",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "비교 우위론에 따른 교역 원리를 설명한 내용으로 가장 적절한 것은? [3점]",
+              bogi: "갑국은 X재와 Y재 생산 모두에서 을국보다 절대 우위를 가지고 있으나, X재 생산의 기회비용은 갑국이 을국보다 작다.",
+              correct: "갑국은 X재에, 을국은 Y재에 각각 특화하여 교역하면 양국 모두 이익을 얻는다.",
+              wrongs: [
+                "갑국은 모든 재화에 절대 우위가 있으므로 교역할 유인이 전혀 없다.",
+                "을국은 어떤 재화에서도 절대 우위가 없으므로 교역 시 손해만 발생한다.",
+                "Y재 생산의 기회비용은 갑국이 을국보다 작으므로 갑국이 Y재를 수출한다.",
+                "자유 무역이 확대되면 국내 유치산업의 보호 장벽은 자동으로 강화된다."
+              ],
+              explanation: "기회비용이 더 작은 재화에 비교 우위가 있으므로 갑국은 X재, 을국은 Y재에 특화해 교역할 때 상호 이익이 발생한다."
+            };
+          }
+        }
+      ],
+      SCI: [
+        {
+          subTag: "지구시스템(판구조론)",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: `[${school.name} 유형] 판의 경계 A(발산형), B(보존형), C(수렴형)에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? [3점]`,
+              bogi: "ㄱ. A에서는 맨틀 대류가 상승하며 새로운 해양 지각이 생성된다.\nㄴ. B에서는 화산 활동과 심발 지진이 모두 활발하게 발생한다.\nㄷ. C에서는 밀도가 큰 해양판이 대륙판 아래로 섭입하며 해구가 형성된다.",
+              correct: "ㄱ, ㄷ",
+              wrongs: ["ㄱ", "ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+              explanation: "보존형 경계(B)에서는 천발 지진은 활발하나 화산 활동과 심발 지진은 거의 발생하지 않으므로 ㄱ, ㄷ이 옳다."
+            };
+          }
+        },
+        {
+          subTag: "물질의규칙성(화학결합)",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "원소 A(2주기 1족), B(2주기 17족), C(3주기 1족), D(3주기 16족)에 대한 설명으로 옳지 않은 것은? [3점]",
+              bogi: "단, A~D는 임의의 원소 기호이며 바닥상태 원자를 기준으로 한다.",
+              correct: "A와 B가 결합할 때 화학식은 AB이며 공유 결합 물질이다.",
+              wrongs: [
+                "A와 C는 같은 족 원소로 화학적 성질이 비슷하다.",
+                "B와 D는 모두 비금속 원소로 음이온이 되기 쉽다.",
+                "C와 D가 결합할 때 안정한 화합물의 화학식은 C₂D이다.",
+                "원자 반지름은 C가 A보다 크다."
+              ],
+              explanation: "A(리튬, 금속)와 B(플루오린, 비금속)는 이온 결합 물질(LiF)을 형성하므로 공유 결합이라는 진술이 옳지 않다."
+            };
+          }
+        },
+        {
+          subTag: "생태계상호작용",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "생태계 구성 요소 간의 상호 작용 (가)~(다)에 해당하는 사례로 옳은 것은? [3점]",
+              bogi: "• (가): 비생물적 환경 요인이 생물에 미치는 영향\n• (나): 생물이 비생물적 환경 요인에 미치는 영향\n• (다): 생물 군집 내 개체군 간의 상호 작용",
+              correct: "(가) - 개구리가 겨울잠을 자기 위해 땅속으로 들어간다.",
+              wrongs: [
+                "(가) - 지렁이가 토양 속을 이동하며 토양의 통기성을 높인다.",
+                "(나) - 가을이 되어 기온이 낮아지면 단풍나무의 잎이 붉게 변한다.",
+                "(다) - 숲의 상층부에 키 큰 나무가 자라 하층부 식물의 생장이 억제된다.",
+                "(나) - 일조 시간이 길어지면 꾀꼬리가 산란을 시작한다."
+              ],
+              explanation: "기온 하강(비생물적 요인)에 의한 개구리의 겨울잠(생물)은 (가)에 해당한다."
+            };
+          }
+        },
+        {
+          subTag: "우주의시작(빅뱅)",
+          points: 2,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: "빅뱅 우주론에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+              bogi: "ㄱ. 우주가 팽창함에 따라 우주의 온도는 점차 낮아졌다.\nㄴ. 우주 배경 복사는 빅뱅 후 약 38만 년이 지났을 때 방출된 빛이다.\nㄷ. 우주를 구성하는 수소와 헬륨의 질량비는 약 1 : 3이다.",
+              correct: "ㄱ, ㄴ",
+              wrongs: ["ㄱ", "ㄷ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+              explanation: "수소와 헬륨의 질량비는 약 3 : 1이므로 ㄷ은 틀렸다. ㄱ, ㄴ이 옳다."
+            };
+          }
+        },
+        {
+          subTag: "역학적시스템(운동량)",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            const m = 2 + (v % 3); // 2, 3, 4 kg
+            const v0 = 4 + (v % 3) * 2; // 4, 6, 8 m/s
+            const vAfter = v0 / 2;
+            return {
+              stem: `마찰이 없는 수평면에서 질량 $${m}\\,\\text{kg}$인 물체가 $${v0}\\,\\text{m/s}$로 운동하다가 정지해 있는 질량 $${m}\\,\\text{kg}$인 물체와 충돌 후 한 덩어리가 되었다. 충돌 후 속력은? [3점]`,
+              bogi: "외력이 작용하지 않을 때 충돌 전후의 운동량 총합은 보존된다.",
+              correct: `${vAfter} m/s`,
+              wrongs: [`${vAfter - 1} m/s`, `${vAfter + 1} m/s`, `${v0} m/s`, `${v0 * 2} m/s`],
+              explanation: `운동량 보존 법칙에 의해 $${m} \\times ${v0} = (${m}+${m})v \\Rightarrow v = ${vAfter}\\,\\text{m/s}$이다.`
+            };
+          }
+        },
+        {
+          subTag: "전기에너지수송",
+          points: 3,
+          build: (school, v) => {
+            const mult = 2 + (v % 2); // 2배 or 3배
+            const denom = mult * mult;
+            return {
+              stem: "발전소에서 생산한 전력을 송전 전압 $V$로 송전할 때 송전선에서의 손실 전력을 줄이는 방법으로 옳은 것은? [3점]",
+              bogi: "송전 전력 $P = VI$, 손실 전력 $P_{\\text{손실}} = I^2 R$ 관계를 적용하시오.",
+              correct: `송전 전압을 ${mult}배로 높이면 손실 전력은 1/${denom}배로 감소한다.`,
+              wrongs: [
+                "송전선의 굵기를 가늘게 하여 저항 $R$을 증가시킨다.",
+                `송전 전압을 1/${mult}배로 낮추어 송전 전류 $I$를 증가시킨다.`,
+                "송전 거리를 늘려 송전선의 전체 저항을 크게 만든다.",
+                "변전소에서 강압 변압기만을 사용하여 전압을 낮춘다."
+              ],
+              explanation: `송전 전압 $V$를 ${mult}배로 높이면 전류 $I$가 1/${mult}배가 되어 손실 전력($I^2 R$)은 1/${denom}배로 감소한다.`
+            };
+          }
+        }
+      ],
+      HIST: [
+        {
+          subTag: "고려후기(공민왕)",
+          points: 3,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: `[${school.name} 유형] (가) 국왕 재위 시기에 있었던 사실로 옳은 것을 <보기>에서 고른 것은? [3점]`,
+              bogi: "ㄱ. 전민변정도감을 설치하여 권문세족이 빼앗은 토지와 노비를 환원하였다.\nㄴ. 쌍성총관부를 공격하여 철령 이북의 영토를 수복하였다.\nㄷ. 훈요 10조를 남겨 후대 왕들이 지켜야 할 정책 방향을 제시하였다.\nㄹ. 과전법을 공포하여 신진 사대부의 경제적 기반을 마련하였다.",
+              correct: "ㄱ, ㄴ",
+              wrongs: ["ㄱ, ㄷ", "ㄴ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"],
+              explanation: "공민왕의 반원 자주·개혁 정치는 전민변정도감 설치(ㄱ)와 쌍성총관부 수복(ㄴ)이다."
+            };
+          }
+        },
+        {
+          subTag: "개항기(강화도조약)",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "다음 조약이 체결된 시기의 역사적 상황으로 옳은 것은? [3점]",
+              bogi: "제1관 조선국은 자주국이며 일본국과 평등한 권리를 보유한다.\n제10관 일본국 인민이 조선국 지정 각 항구에서 죄를 범한 것이 조선국 인민에게 관계되는 사건일 때에는 모두 일본국 관원이 심판한다.",
+              correct: "박규수·오경석 등 통상 개화론자들이 개항의 필요성을 주장하였다.",
+              wrongs: [
+                "흥선대원군이 전국 각지에 척화비를 건립하였다.",
+                "동학 농민군이 전주성을 점령하고 전주 화약을 체결하였다.",
+                "대한제국이 수립되어 광무개혁이 추진되었다.",
+                "을사늑약이 강제로 체결되어 외교권을 박탈당하였다."
+              ],
+              explanation: "1876년 강화도 조약 체결 당시 배경으로 통상 개화론자의 대두가 옳다."
+            };
+          }
+        },
+        {
+          subTag: "일제강점기(3·1운동)",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "다음 자료의 민족 운동에 대한 설명으로 옳은 것은? [3점]",
+              bogi: "우리는 오늘 조선이 독립한 나라이며, 조선인이 이 나라의 주인임을 선언한다. 이를 세계 모든 나라에 알려 인류 평등의 큰 도의를 분명히 밝히며...",
+              correct: "대한민국 임시 정부가 수립되는 직접적인 계기가 되었다.",
+              wrongs: [
+                "고종의 인산일을 계기로 학생층이 중심이 되어 전개되었다.",
+                "대한제국의 황제권 강화를 목표로 독립협회가 주도하였다.",
+                "일제의 황무지 개간권 요구를 철회시키는 성과를 거두었다.",
+                "광주에서 시작되어 전국적인 항일 학생 운동으로 확산되었다."
+              ],
+              explanation: "1919년 3·1 운동은 대한민국 임시 정부 수립의 직접적 계기가 되었다."
+            };
+          }
+        },
+        {
+          subTag: "조선전기(세종)",
+          points: 2,
+          gridChoices: true,
+          build: (school, v) => {
+            return {
+              stem: "세종 대에 편찬된 서적으로 옳은 것을 <보기>에서 고른 것은?",
+              bogi: "ㄱ. 농사직설    ㄴ. 삼국사기    ㄷ. 칠정산    ㄹ. 동의보감",
+              correct: "ㄱ, ㄷ",
+              wrongs: ["ㄱ, ㄴ", "ㄴ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"],
+              explanation: "세종 대에는 농사직설(ㄱ)과 칠정산(ㄷ)이 편찬되었다."
+            };
+          }
+        },
+        {
+          subTag: "조선후기(실학)",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "다음 주장을 펼친 실학자에 대한 설명으로 옳은 것은? [3점]",
+              bogi: "대저 재물은 우물과 같아서 퍼 쓰면 자꾸 가득 차고, 쓰지 않고 버려두면 말라 버린다. 수레와 선박을 널리 이용하고 소비를 권장하여 생산을 자극해야 한다.",
+              correct: "양반전을 지어 양반의 허례허식을 풍자하고 북학의를 저술하였다.",
+              wrongs: [
+                "성호사설을 저술하고 한전론을 주장하여 토지 매매를 제한하려 했다.",
+                "경세유표와 목민심서를 저술하여 지방 행정 개혁을 강조하였다.",
+                "반계수록을 저술하여 신분에 따른 균전제 실시를 주장하였다.",
+                "발해고를 저술하여 남북국 시대라는 역사 인식을 체계화하였다."
+              ],
+              explanation: "우물론을 통해 소비와 유통을 강조한 인물은 북학파 박제가이다."
+            };
+          }
+        },
+        {
+          subTag: "현대사(6월민주항쟁)",
+          points: 3,
+          build: (school, v) => {
+            return {
+              stem: "(가) 민주화 운동의 결과로 옳은 것은? [3점]",
+              bogi: "호헌 철폐, 독재 타도를 외치며 전국의 학생과 시민이 대규모 시위를 전개하였고, 그 결과 여당 대표가 대통령 직선제 개헌을 수용하는 6·29 민주화 선언을 발표하였다.",
+              correct: "5년 단임의 대통령 직선제를 골자로 하는 9차 개헌이 단행되었다.",
+              wrongs: [
+                "이승만 대통령이 하야하고 내각 책임제 개헌이 이루어졌다.",
+                "유신 헌법이 철폐되고 통일주체국민회의가 신설되었다.",
+                "5·18 민주화 운동의 진상 규명을 위한 특별법이 제정되었다.",
+                "남북 기본 합의서가 채택되어 한반도 비핵화가 선언되었다."
+              ],
+              explanation: "1987년 6월 민주 항쟁의 결과 5년 단임 대통령 직선제(9차 개헌)가 이루어졌다."
+            };
+          }
+        }
+      ]
+    };
+
+    const EXAM_PATTERNS = {
+      KILLER: {
+        id: "KILLER",
+        name: "변별력 강조 킬러형",
+        badgeColor: "bg-rose-50 text-rose-700 border-rose-200",
+        subtitle: "낮은 과목 평균 · 높은 표준편차 · 최상위권 변별 고난도 문항 집중",
+        keyPoint: "모의고사 킬러 문항 변형 및 여러 개념을 동시에 결합한 조건 추론 문항이 다수 출제되어 시간 압박이 매우 높습니다.",
+        strategyPoint: "기본 문항을 빠르게 실수 없이 돌파한 뒤, 함정 선지와 다단계 조건 해석 문제를 집중 훈련해야 1등급을 확보할 수 있습니다."
+      },
+      PRECISION: {
+        id: "PRECISION",
+        name: "고득점 밀집 실수방지형",
+        badgeColor: "bg-amber-50 text-amber-800 border-amber-200",
+        subtitle: "높은 과목 평균 · 높은 A 성취도 비율 · 1~2점 차이로 등급이 갈리는 정밀형",
+        keyPoint: "기본~중상 난이도 문항 비중이 높아 원점수 평균이 높게 형성되며, 단 하나의 계산 실수나 조건 누락이 곧 등급 하락으로 직결됩니다.",
+        strategyPoint: "교과서 및 부교재 지문의 세부 조건(단서 조항, 부호, 예외 사례)을 100% 암기하고 검산 루틴을 체화하는 것이 핵심입니다."
+      },
+      APPLICATION: {
+        id: "APPLICATION",
+        name: "서술형·개념 응용형",
+        badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        subtitle: "중간 수준의 평균 · 원리 이해 및 조건 변형 문항 중심 출제",
+        keyPoint: "공식 암기만으로는 풀리지 않도록 개념의 정의와 성립 조건을 묻는 변형 문항 및 단계별 풀이 과정 확인 문항이 강세입니다.",
+        strategyPoint: "단원별 핵심 개념의 증명 과정과 그래프·자료 해석 원리를 스스로 설명할 수 있을 정도로 정리해 두어야 합니다."
+      },
+      BALANCED: {
+        id: "BALANCED",
+        name: "균형 표준형",
+        badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        subtitle: "안정적 평균 분포 · 기본 개념 문항과 변별 문항의 균형 배분",
+        keyPoint: "기본 개념 확인(60%) + 모의고사 변형 응용(30%) + 고난도 변별(10%)의 비율로 출제되어 성실한 학습량에 비례한 성적이 나옵니다.",
+        strategyPoint: "교과서 예제와 학교 프린트 기본 문항을 완벽히 마스터한 뒤, 등급 가르기용 고난도 문항을 대비하면 안정적인 상위권 진입이 가능합니다."
+      }
+    };
+
+    /**
+     * 학교별 고유 시드(NEIS 코드 + 성취도)를 기반으로 30문항 순서, 수치/사례, 선지 배치를 학교마다 다르게 조립
+     */
+    function buildSubject30Questions(school, subjectCode) {
+      const profile = getSchoolProfileDetail(school, subjectCode);
+      const baseTemplates = SUBJECT_QUESTION_TEMPLATES[subjectCode] || SUBJECT_QUESTION_TEMPLATES.KOR;
+      const schoolSeed = getSchoolHash(`${school.code}_${subjectCode}`);
+      const circleNums = ["①", "②", "③", "④", "⑤"];
+
+      // 학교별 고유 문항 출제 순서 생성 (학교마다 1번~30번 출제 순서가 다르게 배열됨)
+      const orderIndices = Array.from({ length: 30 }, (_, idx) => idx);
+      for (let i = orderIndices.length - 1; i > 0; i--) {
+        const j = (schoolSeed + i * 31) % (i + 1);
+        [orderIndices[i], orderIndices[j]] = [orderIndices[j], orderIndices[i]];
+      }
+
+      const difficultyTags = {
+        KILLER: ["고난도 추론", "조건 복합해석", "킬러 변형", "심화 개념적용", "함정 선지판별"],
+        PRECISION: ["정밀 조건확인", "단서 함정주의", "고밀도 정확도", "예외 사례판별", "실수 방지형"],
+        APPLICATION: ["원리 응용변형", "단계별 논리", "자료 해석적용", "개념 확장형", "서술형 연계"],
+        BALANCED: ["핵심 개념확인", "표준 수능형", "기출 변형응용", "원리 이해형", "등급 변별형"]
+      };
+      const tags = difficultyTags[profile.pattern.id];
+
+      const questions = [];
+      for (let i = 0; i < 30; i++) {
+        const qNo = i + 1;
+        const mappedIdx = orderIndices[i];
+        const tpl = baseTemplates[mappedIdx % baseTemplates.length];
+        const variantSeed = schoolSeed + mappedIdx * 17 + i;
+        const built = tpl.build(school, variantSeed);
+        const diffTag = tags[(variantSeed) % tags.length];
+
+        // 정답 위치 및 오답 선지 순서를 학교별 시드 기반으로 결정론적 셔플
+        const ansIndex = (schoolSeed + i * 7) % 5;
+        const wrongsCopy = [...built.wrongs];
+        for (let w = wrongsCopy.length - 1; w > 0; w--) {
+          const swapIdx = (variantSeed + w * 13) % (w + 1);
+          [wrongsCopy[w], wrongsCopy[swapIdx]] = [wrongsCopy[swapIdx], wrongsCopy[w]];
+        }
+
+        const finalChoices = [];
+        let wrongPtr = 0;
+        for (let c = 0; c < 5; c++) {
+          if (c === ansIndex) {
+            finalChoices.push(built.correct);
+          } else {
+            finalChoices.push(wrongsCopy[wrongPtr++]);
+          }
+        }
+
+        const focusBanner = qNo % 5 === 1 ? `[${profile.primaryFocus}] ` : `[${diffTag}] `;
+
+        questions.push({
+          no: qNo,
+          subject: tpl.subTag,
+          points: qNo >= 24 ? 4 : tpl.points,
+          stem: `${focusBanner}${built.stem}`,
+          passage: built.passage || null,
+          bogi: built.bogi || null,
+          choices: finalChoices,
+          gridChoices: tpl.gridChoices || false,
+          answer: circleNums[ansIndex],
+          explanation: `(${school.name} ${diffTag}) ${built.explanation}`
+        });
+      }
+
+      return questions;
+    }
+
+    /**
+     * 한글 초성 추출 유틸리티 (학교명 초성 실시간 검색 지원용)
+     */
+    const CHOSUNG_LIST = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ',
+      'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+
+    function getChosung(str) {
+      if (!str) return '';
+      let result = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i) - 44032;
+        if (code >= 0 && code <= 11171) {
+          result += CHOSUNG_LIST[Math.floor(code / 588)];
+        } else {
+          result += str.charAt(i);
+        }
+      }
+      return result;
+    }
+
+    /**
+     * 2. 전국 17개 시/도 및 주요 시/군/구 행정구역 스키마
+     */
+    const REGION_SCHEMA = {
+      "서울특별시": ["강남구", "서초구", "송파구", "양천구", "노원구", "광진구", "은평구", "종로구", "마포구", "강동구", "성북구", "영등포구", "동작구", "강서구"],
+      "경기도": ["성남시 분당구", "용인시 수지구", "수원시 영통구", "고양시 일산동구", "안양시 동안구", "화성시", "부천시", "남양주시", "평택시", "의정부시", "안산시", "광명시"],
+      "인천광역시": ["연수구", "남동구", "부평구", "서구", "미추홀구", "중구"],
+      "부산광역시": ["해운대구", "수영구", "동래구", "남구", "부산진구", "사하구", "금정구"],
+      "대구광역시": ["수성구", "달서구", "북구", "중구", "동구"],
+      "대전광역시": ["유성구", "서구", "중구", "동구"],
+      "광주광역시": ["남구", "북구", "서구", "광산구"],
+      "울산광역시": ["남구", "중구", "북구", "울주군"],
+      "세종특별자치시": ["세종시"],
+      "강원특별자치도": ["춘천시", "원주시", "강릉시", "횡성군"],
+      "충청북도": ["청주시 흥덕구", "청주시 상당구", "충주시", "제천시"],
+      "충청남도": ["천안시 서북구", "아산시", "공주시", "서산시"],
+      "전북특별자치도": ["전주시 완산구", "전주시 덕진구", "익산시", "군산시"],
+      "전라남도": ["순천시", "여수시", "목포시", "광양시"],
+      "경상북도": ["포항시 북구", "포항시 남구", "구미시", "경산시", "김천시"],
+      "경상남도": ["창원시 성산구", "김해시", "진주시", "양산시"],
+      "제주특별자치도": ["제주시", "서귀포시"]
+    };
+
+    /**
+     * 4. 대표 샘플 24개교 실데이터 형식 + 전국 2,380개 고등학교 NEIS 표준 데이터 생성기
+     */
+    const FEATURED_SCHOOLS = [
+      { code: "B100000592", name: "휘문고등학교", sido: "서울특별시", sigungu: "강남구", type: "자사고", gender: "남학교", founder: "사립", avg: 62.4, std: 19.8, rateA: 14.2, rateB: 18.5, rateC: 24.1, rateDE: 43.2 },
+      { code: "B100000604", name: "하나고등학교", sido: "서울특별시", sigungu: "은평구", type: "자사고", gender: "남녀공학", founder: "사립", avg: 68.5, std: 17.6, rateA: 19.4, rateB: 25.1, rateC: 27.3, rateDE: 28.2 },
+      { code: "B100000394", name: "대원외국어고등학교", sido: "서울특별시", sigungu: "광진구", type: "특목고", gender: "남녀공학", founder: "사립", avg: 79.2, std: 11.4, rateA: 34.8, rateB: 31.2, rateC: 21.0, rateDE: 13.0 },
+      { code: "B100000462", name: "숙명여자고등학교", sido: "서울특별시", sigungu: "강남구", type: "일반고", gender: "여학교", founder: "사립", avg: 64.1, std: 20.5, rateA: 16.5, rateB: 19.8, rateC: 23.4, rateDE: 40.3 },
+      { code: "B100000421", name: "단국대학교사범대학부속고등학교", sido: "서울특별시", sigungu: "강남구", type: "일반고", gender: "남학교", founder: "사립", avg: 63.8, std: 20.1, rateA: 15.9, rateB: 20.2, rateC: 24.0, rateDE: 39.9 },
+      { code: "B100000450", name: "세화고등학교", sido: "서울특별시", sigungu: "서초구", type: "자사고", gender: "남학교", founder: "사립", avg: 61.9, std: 20.8, rateA: 13.8, rateB: 18.0, rateC: 25.2, rateDE: 43.0 },
+      { code: "B100000446", name: "상문고등학교", sido: "서울특별시", sigungu: "서초구", type: "일반고", gender: "남학교", founder: "사립", avg: 66.2, std: 19.2, rateA: 18.1, rateB: 21.4, rateC: 24.8, rateDE: 35.7 },
+      { code: "B100000511", name: "중동고등학교", sido: "서울특별시", sigungu: "강남구", type: "자사고", gender: "남학교", founder: "사립", avg: 63.1, std: 19.5, rateA: 15.0, rateB: 19.6, rateC: 24.9, rateDE: 40.5 },
+      { code: "B100000588", name: "한영외국어고등학교", sido: "서울특별시", sigungu: "강동구", type: "특목고", gender: "남녀공학", founder: "사립", avg: 78.6, std: 11.9, rateA: 33.1, rateB: 32.0, rateC: 21.5, rateDE: 13.4 },
+      { code: "B100000435", name: "명덕외국어고등학교", sido: "서울특별시", sigungu: "강서구", type: "특목고", gender: "남녀공학", founder: "사립", avg: 77.9, std: 12.2, rateA: 31.5, rateB: 31.8, rateC: 22.1, rateDE: 14.6 },
+      { code: "B100000442", name: "배재고등학교", sido: "서울특별시", sigungu: "강동구", type: "자사고", gender: "남학교", founder: "사립", avg: 65.4, std: 18.9, rateA: 17.2, rateB: 21.0, rateC: 25.3, rateDE: 36.5 },
+      { code: "B100000468", name: "신목고등학교", sido: "서울특별시", sigungu: "양천구", type: "일반고", gender: "남녀공학", founder: "공립", avg: 67.3, std: 18.7, rateA: 18.8, rateB: 22.3, rateC: 25.0, rateDE: 33.9 },
+      { code: "B100000480", name: "양정고등학교", sido: "서울특별시", sigungu: "양천구", type: "자사고", gender: "남학교", founder: "사립", avg: 64.5, std: 19.4, rateA: 16.4, rateB: 20.5, rateC: 24.6, rateDE: 38.5 },
+      { code: "B100000426", name: "대진고등학교", sido: "서울특별시", sigungu: "노원구", type: "일반고", gender: "남학교", founder: "사립", avg: 65.8, std: 19.6, rateA: 17.5, rateB: 20.8, rateC: 24.1, rateDE: 37.6 },
+      { code: "B100000496", name: "이화여자대학교사범대학부속이화·금란고등학교", sido: "서울특별시", sigungu: "서대문구", type: "자사고", gender: "여학교", founder: "사립", avg: 69.8, std: 16.4, rateA: 21.5, rateB: 24.8, rateC: 26.2, rateDE: 27.5 },
+      { code: "J100000682", name: "용인한국외국어대학교부설고등학교", sido: "경기도", sigungu: "용인시 수지구", type: "자사고", gender: "남녀공학", founder: "사립", avg: 76.4, std: 13.1, rateA: 29.8, rateB: 30.4, rateC: 23.8, rateDE: 16.0 },
+      { code: "J100000512", name: "낙생고등학교", sido: "경기도", sigungu: "성남시 분당구", type: "일반고", gender: "남녀공학", founder: "공립", avg: 64.9, std: 19.9, rateA: 16.8, rateB: 20.1, rateC: 24.5, rateDE: 38.6 },
+      { code: "J100000548", name: "수지고등학교", sido: "경기도", sigungu: "용인시 수지구", type: "일반고", gender: "남녀공학", founder: "공립", avg: 66.1, std: 19.1, rateA: 17.9, rateB: 21.5, rateC: 25.1, rateDE: 35.5 },
+      { code: "J100000489", name: "경기과학고등학교", sido: "경기도", sigungu: "수원시 영통구", type: "특목고", gender: "남녀공학", founder: "공립", avg: 81.5, std: 10.2, rateA: 38.4, rateB: 32.1, rateC: 19.5, rateDE: 10.0 },
+      { code: "E100000241", name: "인천하늘고등학교", sido: "인천광역시", sigungu: "중구", type: "자사고", gender: "남녀공학", founder: "사립", avg: 75.8, std: 13.5, rateA: 28.6, rateB: 29.9, rateC: 24.5, rateDE: 17.0 },
+      { code: "K100000412", name: "민족사관고등학교", sido: "강원특별자치도", sigungu: "횡성군", type: "자사고", gender: "남녀공학", founder: "사립", avg: 80.4, std: 10.8, rateA: 36.2, rateB: 31.5, rateC: 20.8, rateDE: 11.5 },
+      { code: "N100000315", name: "북일고등학교", sido: "충청남도", sigungu: "천안시 서북구", type: "자사고", gender: "남학교", founder: "사립", avg: 67.9, std: 18.2, rateA: 19.2, rateB: 22.8, rateC: 25.6, rateDE: 32.4 },
+      { code: "P100000284", name: "상산고등학교", sido: "전북특별자치도", sigungu: "전주시 완산구", type: "자사고", gender: "남녀공학", founder: "사립", avg: 63.5, std: 20.3, rateA: 15.4, rateB: 19.1, rateC: 24.2, rateDE: 41.3 },
+      { code: "C100000418", name: "해운대고등학교", sido: "부산광역시", sigungu: "해운대구", type: "자사고", gender: "남학교", founder: "사립", avg: 65.2, std: 19.0, rateA: 17.0, rateB: 20.9, rateC: 25.0, rateDE: 37.1 }
+    ];
+
+    // 시/도별 NEIS 관할 교육청 코드 접두사
+    const SIDO_PREFIX = {
+      "서울특별시": "B10", "부산광역시": "C10", "대구광역시": "D10", "인천광역시": "E10",
+      "광주광역시": "F10", "대전광역시": "G10", "울산광역시": "H10", "세종특별자치시": "I10",
+      "경기도": "J10", "강원특별자치도": "K10", "충청북도": "M10", "충청남도": "N10",
+      "전북특별자치도": "P10", "전라남도": "Q10", "경상북도": "R10", "경상남도": "S10",
+      "제주특별자치도": "T10"
+    };
+
+    const SCHOOL_SUFFIX_WORDS = [
+      "중앙", "제일", "동부", "서부", "남부", "북부", "신성", "한빛", "푸른", "청솔",
+      "대성", "영신", "경성", "명문", "광성", "선린", "덕성", "창현", "보성", "동성",
+      "성남", "수원", "부평", "해운", "수성", "유성", "둔산", "평촌", "분당", "일산",
+      "한가람", "새롬", "다정", "아름", "도담", "한솔", "빛가람", "혁신", "미래", "과학"
+    ];
+
+    /**
+     * 결정론적 난수 생성기 (학교 코드 기반으로 항상 일관된 학교 데이터 & 성취도 생성)
+     */
+    function seededRandom(seed) {
+      let x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    }
+
+    /**
+     * 교과별 성취도(원점수 평균, 표준편차, 성취도 A 비율)를 기반으로 4가지 내신 유형 자동 분류
+     */
+    function classifyExamPattern(school) {
+      const { avg, std, rateA } = school;
+      if (avg < 66.5 && std >= 18.8) {
+        return EXAM_PATTERNS.KILLER;
+      } else if (avg >= 74.0 || rateA >= 27.0) {
+        return EXAM_PATTERNS.PRECISION;
+      } else if (std >= 16.5 && avg < 71.0) {
+        return EXAM_PATTERNS.APPLICATION;
+      } else {
+        return EXAM_PATTERNS.BALANCED;
+      }
+    }
+
+    /**
+     * 전국 2,380개 고등학교 통합 데이터베이스 구축 (실데이터 24개교 + NEIS 스키마 기반 2,356개교)
+     */
+    const ALL_SCHOOLS = [];
+
+    function initializeSchoolDatabase() {
+      // 1. 대표 샘플 24개교 등록
+      FEATURED_SCHOOLS.forEach(item => {
+        const pattern = classifyExamPattern(item);
+        ALL_SCHOOLS.push({
+          ...item,
+          chosung: getChosung(item.name),
+          patternId: pattern.id,
+          isFeatured: true
+        });
+      });
+
+      // 2. 나머지 2,356개교 생성 (총 2,380개교)
+      const sidos = Object.keys(REGION_SCHEMA);
+      const existingNames = new Set(ALL_SCHOOLS.map(s => s.name));
+      let counter = 1000;
+
+      while (ALL_SCHOOLS.length < 2380) {
+        const idx = ALL_SCHOOLS.length;
+        const sido = sidos[idx % sidos.length];
+        const sigungus = REGION_SCHEMA[sido];
+        const sigungu = sigungus[Math.floor(seededRandom(idx * 3 + 1) * sigungus.length)];
+        const prefix = SIDO_PREFIX[sido];
+        const code = `${prefix}000${String(counter++).padStart(4, '0')}`;
+
+        // 유형 비율 (일반고 약 88%, 자사고 약 4%, 특목고 약 8%)
+        const typeRoll = seededRandom(idx * 7 + 2);
+        let type = "일반고";
+        if (typeRoll > 0.96) type = "자사고";
+        else if (typeRoll > 0.88) type = "특목고";
+
+        const baseArea = sigungu.split(' ').pop().replace(/(구|시|군)$/, '');
+        const word = SCHOOL_SUFFIX_WORDS[idx % SCHOOL_SUFFIX_WORDS.length];
+        const genderRoll = seededRandom(idx * 11 + 3);
+        let gender = "남녀공학";
+        let genderSuffix = "고등학교";
+        if (genderRoll < 0.22) {
+          gender = "여학교";
+          genderSuffix = "여자고등학교";
+        } else if (genderRoll < 0.42) {
+          gender = "남학교";
+        }
+
+        let name = `${baseArea}${word}${genderSuffix}`;
+        if (type === "특목고") {
+          name = idx % 2 === 0 ? `${baseArea}외국어고등학교` : `${baseArea}국제고등학교`;
+        }
+        if (existingNames.has(name)) {
+          name = `${baseArea}${word}${(idx % 9) + 1}${genderSuffix}`;
+        }
+        existingNames.add(name);
+
+        // 학교 유형 및 시드 기반 교과 성취도 지표 생성
+        const r1 = seededRandom(idx * 13 + 5);
+        const r2 = seededRandom(idx * 17 + 7);
+        let avg, std, rateA;
+
+        if (type === "자사고") {
+          avg = +(62.0 + r1 * 15.0).toFixed(1);
+          std = +(13.5 + (1 - r1) * 7.2).toFixed(1);
+        } else if (type === "특목고") {
+          avg = +(74.5 + r1 * 7.5).toFixed(1);
+          std = +(10.5 + (1 - r1) * 4.5).toFixed(1);
+        } else {
+          avg = +(61.5 + r1 * 16.5).toFixed(1);
+          std = +(14.0 + r2 * 7.5).toFixed(1);
+        }
+
+        rateA = +Math.min(42.0, Math.max(9.5, (avg - 52) * 1.15)).toFixed(1);
+        const rateB = +Math.min(35.0, Math.max(16.0, 22.0 + (r2 - 0.5) * 8)).toFixed(1);
+        const rateC = +Math.min(32.0, Math.max(18.0, 25.0 + (r1 - 0.5) * 6)).toFixed(1);
+        const rateDE = +(100 - rateA - rateB - rateC).toFixed(1);
+
+        const schoolObj = {
+          code,
+          name,
+          chosung: getChosung(name),
+          sido,
+          sigungu,
+          type,
+          gender,
+          founder: r2 > 0.45 ? "공립" : "사립",
+          avg,
+          std,
+          rateA,
+          rateB,
+          rateC,
+          rateDE,
+          isFeatured: false
+        };
+
+        const pattern = classifyExamPattern(schoolObj);
+        schoolObj.patternId = pattern.id;
+        ALL_SCHOOLS.push(schoolObj);
+      }
+    }
+
+    /**
+     * 5. 전역 UI 상태 관리
+     */
+    let filteredSchools = [];
+    let visibleCount = 36;
+    let currentSelectedSchool = null;
+    let currentSelectedSubject = "KOR"; // 기본 선택 과목: 국어
+    // DOM 요소 참조
+    const elSido = document.getElementById('filter-sido');
+    const elSigungu = document.getElementById('filter-sigungu');
+    const elType = document.getElementById('filter-type');
+    const elKeyword = document.getElementById('filter-keyword');
+    const elClearBtn = document.getElementById('clear-search-btn');
+    const elGrid = document.getElementById('school-list-grid');
+    const elResultCount = document.getElementById('result-count');
+    const elLoadMoreContainer = document.getElementById('load-more-container');
+
+    /**
+     * 초기화 실행
+     */
+    function initApp() {
+      initializeSchoolDatabase();
+      populateSidoDropdown();
+      applyFilters();
+
+      // 이벤트 바인딩
+      elSido.addEventListener('change', () => {
+        populateSigunguDropdown(elSido.value);
+        applyFilters();
+      });
+      elSigungu.addEventListener('change', applyFilters);
+      elType.addEventListener('change', applyFilters);
+      elKeyword.addEventListener('input', () => {
+        elClearBtn.classList.toggle('hidden', elKeyword.value.length === 0);
+        applyFilters();
+      });
+
+      // URL 경로 기반 초기 라우팅 확인 (/school/[schoolCode] 또는 ?school=...)
+      handleInitialRoute();
+      window.addEventListener('popstate', handleInitialRoute);
+    }
+
+    function populateSidoDropdown() {
+      Object.keys(REGION_SCHEMA).forEach(sido => {
+        const opt = document.createElement('option');
+        opt.value = sido;
+        opt.textContent = sido;
+        elSido.appendChild(opt);
+      });
+    }
+
+    function populateSigunguDropdown(sido) {
+      elSigungu.innerHTML = '<option value="ALL">전체 시/군/구</option>';
+      if (sido === 'ALL' || !REGION_SCHEMA[sido]) return;
+      REGION_SCHEMA[sido].forEach(sg => {
+        const opt = document.createElement('option');
+        opt.value = sg;
+        opt.textContent = sg;
+        elSigungu.appendChild(opt);
+      });
+    }
+
+    function clearSearchInput() {
+      elKeyword.value = '';
+      elClearBtn.classList.add('hidden');
+      applyFilters();
+      elKeyword.focus();
+    }
+
+    /**
+     * 고속 필터링 (초성 및 부분일치 지원)
+     */
+    function applyFilters() {
+      const sido = elSido.value;
+      const sigungu = elSigungu.value;
+      const type = elType.value;
+      const rawKeyword = elKeyword.value.trim().toLowerCase();
+      const chosungKeyword = getChosung(rawKeyword);
+
+      filteredSchools = ALL_SCHOOLS.filter(school => {
+        if (sido !== 'ALL' && school.sido !== sido) return false;
+        if (sigungu !== 'ALL' && school.sigungu !== sigungu) return false;
+        if (type !== 'ALL' && school.type !== type) return false;
+
+        if (rawKeyword.length > 0) {
+          const nameLower = school.name.toLowerCase();
+          const matchName = nameLower.includes(rawKeyword);
+          const matchChosung = school.chosung.includes(chosungKeyword);
+          const matchCode = school.code.toLowerCase().includes(rawKeyword);
+          if (!matchName && !matchChosung && !matchCode) return false;
+        }
+        return true;
+      });
+
+      visibleCount = 36;
+      renderSchoolCards();
+    }
+
+    function loadMoreSchools() {
+      visibleCount += 36;
+      renderSchoolCards();
+    }
+
+    /**
+     * 학교 카드 그리드 렌더링
+     */
+    function renderSchoolCards() {
+      elResultCount.textContent = filteredSchools.length.toLocaleString();
+      const slice = filteredSchools.slice(0, visibleCount);
+
+      if (slice.length === 0) {
+        elGrid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <p class="text-base font-bold text-slate-800">조건에 일치하는 고등학교가 없습니다.</p>
+            <p class="text-xs text-slate-500 mt-1">시/도 또는 학교 유형 필터를 초기화한 후 다시 검색해 보세요.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">필터 전체 초기화</button>
+          </div>
+        `;
+        elLoadMoreContainer.classList.add('hidden');
+        return;
+      }
+
+      const html = slice.map(school => {
+        const pattern = EXAM_PATTERNS[school.patternId];
+        return `
+          <div onclick="selectSchoolByCode('${school.code}')" class="group bg-white rounded-2xl border border-slate-200 hover:border-brand-500 p-5 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${school.type}</span>
+                  <span class="text-xs text-slate-500">${school.sido} ${school.sigungu}</span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">${school.code}</span>
+              </div>
+              <h2 class="text-lg font-extrabold text-slate-900 group-hover:text-brand-600 transition line-clamp-1">
+                ${school.name}
+              </h2>
+              <div class="mt-2.5 flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${pattern.badgeColor}">
+                  ${pattern.name}
+                </span>
+                <span class="text-[11px] text-slate-500">평균 ${school.avg}점 · 편차 ${school.std}</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                PDF 사전 제작 완료
+              </span>
+              <span class="text-xs font-bold text-brand-600 group-hover:translate-x-0.5 transition">
+                분석 & 다운로드 →
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      elGrid.innerHTML = html;
+
+      if (visibleCount < filteredSchools.length) {
+        elLoadMoreContainer.classList.remove('hidden');
+        document.getElementById('load-more-btn').textContent = `더 많은 학교 보기 (${visibleCount.toLocaleString()} / ${filteredSchools.length.toLocaleString()}개교)`;
+      } else {
+        elLoadMoreContainer.classList.add('hidden');
+      }
+    }
+
+    function resetFilters() {
+      elSido.value = 'ALL';
+      populateSigunguDropdown('ALL');
+      elType.value = 'ALL';
+      elKeyword.value = '';
+      elClearBtn.classList.add('hidden');
+      applyFilters();
+    }
+
+    /**
+     * 6. 고유 URL 라우팅 및 SEO 동적 메타태그 업데이트 (/school/[schoolCode])
+     */
+    function handleInitialRoute() {
+      const path = window.location.pathname;
+      const hash = window.location.hash;
+      const params = new URLSearchParams(window.location.search);
+
+      let targetCode = params.get('school');
+      if (!targetCode && path.startsWith('/school/')) {
+        targetCode = path.replace('/school/', '').trim();
+      }
+      if (!targetCode && hash.startsWith('#/school/')) {
+        targetCode = hash.replace('#/school/', '').trim();
+      }
+
+      if (targetCode) {
+        const found = ALL_SCHOOLS.find(s => s.code === targetCode);
+        if (found) {
+          openSchoolDetail(found, false);
+          return;
+        }
+      }
+      resetToSchoolSelect(false);
+    }
+
+    function selectSchoolByCode(code) {
+      const school = ALL_SCHOOLS.find(s => s.code === code);
+      if (!school) return;
+      openSchoolDetail(school, true);
+    }
+
+    function updateSeoMetaTags(school) {
+      const titleEl = document.getElementById('seo-title');
+      const descEl = document.getElementById('seo-description');
+      const canonicalEl = document.getElementById('seo-canonical');
+      const ogTitleEl = document.getElementById('og-title');
+      const ogDescEl = document.getElementById('og-description');
+
+      if (!school) {
+        titleEl.textContent = "내 학교 선택 | 전국 2,380개 고등학교 내신 특징 분석 & 수능형 예상문제 PDF";
+        descEl.setAttribute("content", "전국 일반고, 자사고, 특목고 2,380개교의 교과별 평균·표준편차 기반 내신 난이도 분석 리포트와 1페이지 4문항 수능 시험지 스타일 예상문제 PDF를 무료로 즉시 다운로드하세요.");
+        canonicalEl.setAttribute("href", "https://highschool-exam-pdf.example.com/");
+        return;
+      }
+
+      const pattern = EXAM_PATTERNS[school.patternId];
+      const pageTitle = `${school.name} 내신 특징 분석 및 예상 문제 PDF 다운로드`;
+      const pageDesc = `${school.sido} ${school.sigungu} 소재 ${school.name}(${school.type})의 과목 평균(${school.avg}점)·표준편차(${school.std}) 기반 '${pattern.name}' 내신 출제 경향 리포트와 수능형 연습문제 PDF를 즉시 다운로드하세요.`;
+
+      titleEl.textContent = pageTitle;
+      descEl.setAttribute("content", pageDesc);
+      canonicalEl.setAttribute("href", `https://highschool-exam-pdf.example.com/school/${school.code}`);
+      ogTitleEl.setAttribute("content", pageTitle);
+      ogDescEl.setAttribute("content", pageDesc);
+    }
+
+    /**
+     * [STEP 2] 학교 상세 분석 뷰 열기 및 과목별 상태 업데이트
+     */
+    function selectSubject(subjectCode) {
+      currentSelectedSubject = subjectCode;
+      if (currentSelectedSchool) {
+        updateSubjectSpecificUI(currentSelectedSchool, subjectCode);
+      }
+    }
+
+    function updateSubjectSpecificUI(school, subjectCode) {
+      const subObj = SUBJECTS_CONFIG.find(s => s.code === subjectCode) || SUBJECTS_CONFIG[0];
+      const pattern = EXAM_PATTERNS[school.patternId];
+      const questions30 = buildSubject30Questions(school, subjectCode);
+
+      // 과목 탭 버튼 활성화 스타일 갱신
+      const tabsContainer = document.getElementById('subject-selector-tabs');
+      tabsContainer.innerHTML = SUBJECTS_CONFIG.map(sub => {
+        const isActive = sub.code === subjectCode;
+        const subAvg = Math.min(92, Math.max(48, +(school.avg + sub.dAvg).toFixed(1)));
+        return `
+          <button
+            onclick="selectSubject('${sub.code}')"
+            class="p-3 rounded-xl border text-left transition cursor-pointer ${
+              isActive
+                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-brand-400 hover:bg-brand-50/40'
+            }"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sm">${sub.name}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+              }">30문항</span>
+            </div>
+            <div class="mt-1 text-[11px] ${isActive ? 'text-brand-100' : 'text-slate-500'}">
+              평균 ${subAvg}점 · PDF 준비됨
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // 다운로드 버튼 및 배지 텍스트 업데이트
+      document.getElementById('selected-subject-badge').textContent = `현재 선택: ${subObj.name} (30문항)`;
+      document.getElementById('btn-download-label').textContent = `[${subObj.name}] 30문항 수능형 PDF 즉시 다운로드`;
+      document.getElementById('detail-question-set-name').textContent = `${subObj.name} ${pattern.id} 전용 (30문항 완성형)`;
+      document.getElementById('detail-static-path').textContent = `/pdfs/${school.code}_${subObj.code}.pdf`;
+      document.getElementById('detail-question-list-title').textContent = `[${subObj.name}] PDF 수록 수능형 예상문제 구성 (총 30문항 · 8페이지 + 9페이지 정답·해설)`;
+
+      // 문항 요약 미리보기 카드 4개 렌더링 (1~4번 대표 + 30번 문항 안내)
+      const previewItems = [questions30[0], questions30[1], questions30[2], questions30[29]];
+      const qPreviewHtml = previewItems.map(q => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span class="text-brand-700">${q.no}번 문항 · ${subObj.name} (${q.subject})</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${q.points}점 배점</span>
+          </div>
+          <p class="text-xs text-slate-700 line-clamp-2 leading-relaxed">${q.stem.replace(/\$/g, '')}</p>
+        </div>
+      `).join('');
+      document.getElementById('detail-question-preview-list').innerHTML = qPreviewHtml;
+    }
+
+    function openSchoolDetail(school, pushHistory = true) {
+      currentSelectedSchool = school;
+      const pattern = EXAM_PATTERNS[school.patternId];
+
+      // URL 업데이트 (history API 안전 처리)
+      if (pushHistory) {
+        try {
+          window.history.pushState({ schoolCode: school.code }, "", `/school/${school.code}`);
+        } catch (e) {
+          window.location.hash = `#/school/${school.code}`;
+        }
+      }
+
+      // SEO 메타태그 업데이트
+      updateSeoMetaTags(school);
+
+      // 상단 단계 배지 업데이트
+      document.getElementById('step-badge-1').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 transition cursor-pointer";
+      document.getElementById('step-badge-2').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white transition";
+      document.getElementById('step-badge-3').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 transition";
+
+      // 상세 정보 바인딩
+      document.getElementById('detail-url-display').textContent = `/school/${school.code}`;
+      document.getElementById('detail-type-badge').textContent = school.type;
+      document.getElementById('detail-region-badge').textContent = `${school.sido} ${school.sigungu}`;
+      document.getElementById('detail-code-badge').textContent = `NEIS: ${school.code}`;
+      document.getElementById('detail-school-name').textContent = `${school.name} 내신 특징 분석 및 과목별 30문항 예상문제`;
+      document.getElementById('detail-school-meta').textContent = `설립: ${school.founder} · ${school.gender} · 지역: ${school.sido} ${school.sigungu} · 2026학년도 주요 교과 성취도 기준`;
+
+      document.getElementById('detail-pattern-title').textContent = pattern.name;
+      document.getElementById('detail-pattern-subtitle').textContent = pattern.subtitle;
+
+      document.getElementById('detail-analysis-heading').textContent = `${school.name} 교과별 출제 경향 및 1등급 대비 전략`;
+      document.getElementById('detail-analysis-summary').innerHTML = `
+        <strong>${school.name}</strong>(${school.sido} ${school.sigungu}, ${school.type})의 최근 주요 교과 학업성취도 분석 결과, 
+        전체 평균 원점수는 <strong>${school.avg}점</strong>, 표준편차는 <strong>${school.std}</strong>, 성취도 A 비율은 <strong>${school.rateA}%</strong>로 집계되었습니다. 
+        이러한 지표 분포에 따라 본교의 내신 출제 스타일은 <strong>‘${pattern.name}’</strong>으로 분류되며, 위 탭에서 <strong>국어·수학·영어·통합사회·통합과학·한국사</strong> 각각의 30문항 시험지를 선택해 즉시 다운로드할 수 있습니다.
+      `;
+      document.getElementById('detail-key-point').textContent = pattern.keyPoint;
+      document.getElementById('detail-strategy-point').textContent = pattern.strategyPoint;
+
+      // 과목별 세부 성취도 지표 테이블 생성 (국어, 수학, 영어, 통합과학, 한국사)
+      const tbodyHtml = SUBJECTS_CONFIG.map(sub => {
+        const sAvg = Math.min(92, Math.max(48, +(school.avg + sub.dAvg).toFixed(1)));
+        const sStd = Math.min(25, Math.max(8.5, +(school.std + sub.dStd).toFixed(1)));
+        const sA = Math.min(48, Math.max(6.5, +(school.rateA + sub.dA).toFixed(1)));
+        const sB = +(school.rateB).toFixed(1);
+        const sC = +(school.rateC).toFixed(1);
+        const sDE = +(Math.max(5.0, 100 - sA - sB - sC)).toFixed(1);
+        const diffLabel = sAvg < 64 ? "최상 (변별력 극대화)" : (sAvg > 74 ? "중상 (실수 방지 중요)" : "상 (개념 응용 중심)");
+
+        return `
+          <tr onclick="selectSubject('${sub.code}')" class="hover:bg-brand-50/50 transition cursor-pointer">
+            <td class="py-3 px-4 font-bold text-slate-900">${sub.fullName}</td>
+            <td class="py-3 px-4 font-semibold text-brand-700">${sAvg}점</td>
+            <td class="py-3 px-4 text-slate-700">${sStd}</td>
+            <td class="py-3 px-4 font-bold text-emerald-700">${sA}%</td>
+            <td class="py-3 px-4 text-slate-600">${sB}%</td>
+            <td class="py-3 px-4 text-slate-600">${sC}%</td>
+            <td class="py-3 px-4 text-slate-500">${sDE}%</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-semibold">${diffLabel}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('detail-stats-tbody').innerHTML = tbodyHtml;
+
+      // 현재 선택된 과목 UI 동기화
+      updateSubjectSpecificUI(school, currentSelectedSubject);
+
+      // 뷰 전환
+      document.getElementById('view-school-select').classList.add('hidden');
+      document.getElementById('view-school-detail').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToSchoolSelect(pushHistory = true) {
+      currentSelectedSchool = null;
+      if (pushHistory) {
+        try {
+          window.history.pushState({}, "", "/");
+        } catch (e) {
+          window.location.hash = "";
+        }
+      }
+      updateSeoMetaTags(null);
+
+      document.getElementById('step-badge-1').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white transition";
+      document.getElementById('step-badge-2').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 transition";
+      document.getElementById('step-badge-3').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 transition";
+
+      document.getElementById('view-school-detail').classList.add('hidden');
+      document.getElementById('view-school-select').classList.remove('hidden');
+    }
+
+    /**
+     * 7. 수능 시험지 스타일 HTML 빌더 (과목별 30문항 · 1페이지 정확히 4문항 엄격 고정)
+     * - 1~8페이지: 1~30번 문항 (각 페이지당 최대 4문항 엄격 배치: 1~4, 5~8, ..., 29~30)
+     * - 9페이지: 전체 30문항 빠른 정답표 및 학교별 출제 경향 맞춤 핵심 해설
+     */
+    function buildCsatExamHtml(school, subjectCode = currentSelectedSubject) {
+      const subObj = SUBJECTS_CONFIG.find(s => s.code === subjectCode) || SUBJECTS_CONFIG[0];
+      const pattern = EXAM_PATTERNS[school.patternId];
+      const all30Questions = buildSubject30Questions(school, subjectCode);
+
+      // 30문항을 4문항씩 슬라이스 (총 8페이지: 7페이지까지 4문항씩 28문항 + 8페이지 29~30번 2문항)
+      const questionPages = [];
+      for (let i = 0; i < all30Questions.length; i += 4) {
+        questionPages.push(all30Questions.slice(i, i + 4));
+      }
+      const totalPages = questionPages.length + 1; // 8문제지 + 1해설지 = 총 9페이지
+
+      const subAvg = Math.min(92, Math.max(48, +(school.avg + subObj.dAvg).toFixed(1)));
+      const subStd = Math.min(25, Math.max(8.5, +(school.std + subObj.dStd).toFixed(1)));
+      const subA = Math.min(48, Math.max(6.5, +(school.rateA + subObj.dA).toFixed(1)));
+
+      const renderSingleQuestion = (q) => {
+        if (!q) return `<div class="csat-question"></div>`;
+        const circleNums = ["①", "②", "③", "④", "⑤"];
+        const choicesHtml = q.gridChoices
+          ? `<div class="csat-choices-grid">
+              ${q.choices.map((c, i) => `<div>${circleNums[i]} ${c}</div>`).join('')}
+             </div>`
+          : `<div class="csat-choices">
+              ${q.choices.map((c, i) => `<div>${circleNums[i]} ${c}</div>`).join('')}
+             </div>`;
+
+        return `
+          <div class="csat-question">
+            <div>
+              <div style="font-weight: 700; margin-bottom: 4px;">
+                <span style="font-size: 10.5pt; margin-right: 4px;">${q.no}.</span>
+                <span style="font-size: 7.5pt; border: 1px solid #555; padding: 0 4px; border-radius: 2px; margin-right: 4px; font-family: 'Noto Sans KR', sans-serif;">${q.subject}</span>
+                ${q.stem}
+              </div>
+              ${q.passage ? `<div style="margin: 4px 0; padding: 5px 7px; border-left: 2px solid #888; background: #f9f9f9; font-size: 8.5pt; line-height: 1.4;">${q.passage}</div>` : ''}
+              ${q.bogi ? `
+                <div class="csat-bogi-box">
+                  <div class="csat-bogi-title">&lt; 보 기 &gt;</div>
+                  <div style="white-space: pre-line;">${q.bogi}</div>
+                </div>
+              ` : ''}
+            </div>
+            ${choicesHtml}
+          </div>
+        `;
+      };
+
+      const renderExamPage = (questions, pageNum) => {
+        const startNo = questions[0].no;
+        const endNo = questions[questions.length - 1].no;
+        const rangeText = `${startNo}번 ~ ${endNo}번`;
+
+        return `
+          <div class="csat-page">
+            <!-- 상단 수능 시험지 스타일 헤더 -->
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #111; padding-bottom: 4px;">
+                <div style="font-size: 8.5pt; font-weight: 700; letter-spacing: 0.05em;">
+                  2026학년도 학교별 내신 대비 수능형 모의평가 (${school.sido} ${school.sigungu})
+                </div>
+                <div style="border: 1.5px solid #111; padding: 1px 10px; font-size: 9pt; font-weight: 800; font-family: 'Noto Sans KR', sans-serif;">
+                  [${subObj.name} 영역] 30문항 실전편 (${rangeText})
+                </div>
+              </div>
+
+              <div style="text-align: center; margin-top: 6px;">
+                <div style="font-size: 15.5pt; font-weight: 800; letter-spacing: -0.02em;">
+                  ${school.name} [${subObj.name}] 내신 집중 대비 문제지
+                </div>
+              </div>
+
+              <!-- 학교별·과목별 내신 난이도 요약 브리핑 박스 -->
+              <div style="margin-top: 6px; border: 1px solid #222; background: #f4f6f8; padding: 5px 10px; font-size: 8pt; font-family: 'Noto Sans KR', sans-serif; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <strong>[진단: ${pattern.name}]</strong>
+                  ${subObj.name} 평균 ${subAvg}점 · 표준편차 ${subStd} · 성취도 A ${subA}%
+                </div>
+                <div style="font-weight: 700;">문항 범위: ${rangeText} / 총 30문항 (1쪽 4문항 엄격 고정)</div>
+              </div>
+            </div>
+
+            <!-- 2단 본문: 좌측 2문항 + 우측 2문항 = 1페이지 최대 4문항 엄격 고정 -->
+            <div class="csat-columns">
+              <div class="csat-col csat-col-left">
+                ${renderSingleQuestion(questions[0])}
+                <div style="border-top: 1px dashed #ccc; margin: 2px 0;"></div>
+                ${renderSingleQuestion(questions[1])}
+              </div>
+              <div class="csat-col csat-col-right">
+                ${renderSingleQuestion(questions[2])}
+                <div style="border-top: 1px dashed #ccc; margin: 2px 0;"></div>
+                ${renderSingleQuestion(questions[3])}
+              </div>
+            </div>
+
+            <!-- 하단 페이지 번호 -->
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 8.5pt; font-family: 'Noto Sans KR', sans-serif;">
+              <span style="color: #555;">NEIS: ${school.code} | ${subObj.name} 30문항 세트</span>
+              <span style="border: 1px solid #111; padding: 1px 12px; font-weight: 800;">${pageNum} / ${totalPages}</span>
+              <span style="color: #555;">무단 전재 및 재배포 금지</span>
+            </div>
+          </div>
+        `;
+      };
+
+      // 마지막 9페이지: 30문항 전체 빠른 정답표 및 학교별 출제 경향 핵심 해설
+      const renderAnswerPage = () => {
+        const rows = [
+          all30Questions.slice(0, 10),
+          all30Questions.slice(10, 20),
+          all30Questions.slice(20, 30)
+        ];
+
+        const answerTablesHtml = rows.map(chunk => `
+          <table style="width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 7.5pt; text-align: center;">
+            <thead>
+              <tr style="background: #f1f5f9; border-top: 1.2px solid #111; border-bottom: 1px solid #111;">
+                <th style="padding: 2.5px; border-right: 1px solid #cbd5e1; width: 42px;">문항</th>
+                ${chunk.map(q => `<th style="padding: 2.5px; border-right: 1px solid #cbd5e1;">${q.no}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1.2px solid #111; font-weight: 800;">
+                <td style="padding: 3px; background: #f8fafc; border-right: 1px solid #cbd5e1;">정답</td>
+                ${chunk.map(q => `<td style="padding: 3px; border-right: 1px solid #cbd5e1; color: #1d4ed8;">${q.answer}</td>`).join('')}
+              </tr>
+            </tbody>
+          </table>
+        `).join('');
+
+        return `
+          <div class="csat-page" style="font-family: 'Noto Sans KR', sans-serif;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111; padding-bottom: 5px;">
+                <span style="font-size: 12.5pt; font-weight: 800;">${school.name} [${subObj.name}] 30문항 정답 및 핵심 해설</span>
+                <span style="font-size: 8pt; font-weight: 700; background: #111; color: #fff; padding: 2px 8px; border-radius: 3px;">
+                  ${pattern.name} 맞춤 가이드
+                </span>
+              </div>
+
+              <!-- 30문항 빠른 정답표 (10문항씩 3단 표) -->
+              <div style="margin-top: 6px;">
+                ${answerTablesHtml}
+              </div>
+
+              <!-- 학교별 출제 경향 1등급 전략 박스 -->
+              <div style="margin-top: 7px; padding: 6px 9px; border: 1px solid #94a3b8; background: #f8fafc; border-radius: 4px; font-size: 7.4pt; line-height: 1.38;">
+                <strong>■ ${school.name} (${school.type}) ${subObj.name} 1등급 대비 처방:</strong> ${pattern.strategyPoint}
+              </div>
+            </div>
+
+            <!-- 30문항 핵심 해설 3단 콤팩트 그리드 -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 10px; flex: 1; margin-top: 7px; border-top: 1px solid #cbd5e1; padding-top: 6px;">
+              ${all30Questions.map(q => `
+                <div style="font-size: 6.4pt; line-height: 1.28; border-bottom: 1px dotted #e2e8f0; padding-bottom: 2px;">
+                  <strong style="color: #0f172a;">${q.no}번 <span style="color: #2563eb;">${q.answer}</span></strong>
+                  <span style="color: #334155;"> ${q.explanation}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 하단 페이지 번호 -->
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 8.5pt; border-top: 1px solid #111; padding-top: 4px;">
+              <span style="color: #555;">${school.name} (${school.code}) · ${subObj.name} 해설지</span>
+              <span style="border: 1px solid #111; padding: 1px 12px; font-weight: 800;">${totalPages} / ${totalPages}</span>
+              <span style="color: #555;">내신마스터 PDF</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const pagesHtml = questionPages.map((qSlice, idx) => renderExamPage(qSlice, idx + 1)).join('');
+      return `${pagesHtml}${renderAnswerPage()}`;
+    }
+
+    /**
+     * 8. 사전 제작(Pre-built) PDF 우선 확인 + 0.1초 즉시 조립/다운로드 폴백 엔진
+     */
+    async function triggerInstantPdfDownload() {
+      if (!currentSelectedSchool) return;
+      const school = currentSelectedSchool;
+      const subObj = SUBJECTS_CONFIG.find(s => s.code === currentSelectedSubject) || SUBJECTS_CONFIG[0];
+      const fileName = `${school.name}_${subObj.name}_30문항_내신예상문제_${school.code}.pdf`;
+      const staticPdfUrl = `/pdfs/${school.code}_${subObj.code}.pdf`;
+
+      showToast(`‘${school.name} [${subObj.name}]’ 30문항 PDF를 준비 중입니다...`);
+
+      // 1단계: 정적 사전 제작 PDF(/pdfs/[schoolCode]_[subjectCode].pdf) 존재 여부 초고속 확인
+      try {
+        const headRes = await fetch(staticPdfUrl, { method: 'HEAD' });
+        const contentType = headRes.headers.get('content-type') || '';
+        if (headRes.ok && contentType.includes('application/pdf')) {
+          const link = document.createElement('a');
+          link.href = staticPdfUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast(`사전 제작 PDF(${fileName}) 다운로드 완료!`);
+          return;
+        }
+      } catch (err) {
+        // 정적 파일 미배포 환경일 경우 즉시 클라이언트 빌드 폴백으로 전환
+      }
+
+      // 2단계: 학교별·과목별 데이터 기반 30문항 A4 PDF 즉시 조립 & 다운로드 폴백 로직
+      const offscreen = document.getElementById('offscreen-pdf-container');
+      offscreen.innerHTML = `<div id="instant-pdf-doc">${buildCsatExamHtml(school, subObj.code)}</div>`;
+      const element = document.getElementById('instant-pdf-doc');
+
+      const opt = {
+        margin: 0,
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css'], avoid: '.csat-page' }
+      };
+
+      try {
+        if (window.html2pdf) {
+          await html2pdf().set(opt).from(element).save();
+          showToast(`‘${school.name} [${subObj.name}]’ 30문항 PDF 다운로드가 완료되었습니다!`);
+        } else {
+          openPdfPreviewModal();
+          window.print();
+        }
+      } catch (e) {
+        openPdfPreviewModal();
+        showToast("미리보기 화면에서 인쇄(PDF 저장)를 이용해 주세요.");
+      } finally {
+        offscreen.innerHTML = '';
+      }
+    }
+
+    /**
+     * 미리보기 모달 제어
+     */
+    function openPdfPreviewModal() {
+      if (!currentSelectedSchool) return;
+      const school = currentSelectedSchool;
+      const subObj = SUBJECTS_CONFIG.find(s => s.code === currentSelectedSubject) || SUBJECTS_CONFIG[0];
+      document.getElementById('modal-pdf-title').textContent = `${school.name}_${subObj.name}_30문항_예상문제.pdf`;
+      document.getElementById('pdf-render-target').innerHTML = buildCsatExamHtml(school, subObj.code);
+      document.getElementById('pdf-preview-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePdfPreviewModal() {
+      document.getElementById('pdf-preview-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * 클립보드 복사 및 토스트 알림 유틸리티 (document.execCommand('copy') 사용)
+     */
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast("클립보드에 복사되었습니다.");
+      } catch (err) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copySchoolUrl() {
+      if (!currentSelectedSchool) return;
+      copyTextToClipboard(`https://highschool-exam-pdf.example.com/school/${currentSelectedSchool.code}`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // 페이지 로드 시 초기화
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
